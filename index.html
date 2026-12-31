@@ -136,9 +136,13 @@
       <div class="stat-col" id="playStats"></div>
     </div>
     <div class="play-right">
-      <div class="row">
+      <div class="row" style="flex-wrap:wrap">
         <span class="disp" id="liveTitle" style="font-size:26px">🏆 실시간 순위</span>
-        <span class="muted" id="liveSub" style="font-size:14px"></span>
+        <div class="mode-switch live-sw" id="liveViewSwitch">
+          <button id="liveModeTeam" class="on">👥 팀 순위</button>
+          <button id="liveModeIndiv">🔥 개인 순위</button>
+        </div>
+        <span class="muted" id="liveSub" style="font-size:14px;margin-left:auto"></span>
       </div>
       <div class="live-list" id="liveList"></div>
     </div>

@@ -428,7 +428,16 @@ section.view.on { display: flex; }
 .lrow .dot { width: 13px; height: 13px; border-radius: 50%; flex: none; }
 .lrow .nm { flex: 1; font-weight: 800; font-size: 18px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lrow .ct { font-size: 13px; color: var(--muted); }
+.lrow .tbadge {
+  font-size: 12px;
+  font-weight: 900;
+  padding: 2px 8px;
+  border-radius: 999px;
+  color: #0b1026;
+  flex: none;
+}
 .lrow .vl { font-weight: 900; font-size: 20px; color: var(--accent); }
+.live-sw button { padding: 5px 12px; font-size: 13px; }
 
 /* 카운트다운 오버레이 */
 .countdown-ov {

@@ -36,6 +36,7 @@
   let menuSel = 0;
   let spinning = false;
   let activeOv = null;
+  let liveView = localStorage.getItem('toktok-live-view') || 'team'; // 'team' | 'indiv'
   let liveUnsub = null;
   let liveRound = null;
   let playTickIv = null;
@@ -275,7 +276,7 @@
       lobby: '<kbd>SPACE</kbd> 게임 메뉴 · <kbd>Q</kbd> QR 크게 · <kbd>F</kbd> 전체화면',
       menu: '<kbd>R</kbd> 랜덤 뽑기 · <kbd>S</kbd> 순위 · <kbd>P</kbd> 보너스',
       ready: '<kbd>SPACE</kbd> 게임 시작 · <kbd>ESC</kbd> 메뉴로 돌아가기',
-      playing: '<kbd>E</kbd> 지금 종료 · <kbd>ESC</kbd> 라운드 무효',
+      playing: '<kbd>T</kbd> 팀/개인 실시간 순위 전환 · <kbd>E</kbd> 지금 종료 · <kbd>ESC</kbd> 라운드 무효',
       result: '<kbd>SPACE</kbd> 다음 게임 선택 · <kbd>S</kbd> 누적 순위',
       final: '<kbd>SPACE</kbd> 다음 순위 공개 · <kbd>A</kbd> 전체 공개'
     };
@@ -415,51 +416,65 @@
     if (!g) return;
     $('pTitle').textContent = `${g.emoji} ${g.name}`;
     $('pSub').textContent = g.desc;
-    $('liveTitle').textContent = isSolo() ? '🏆 실시간 개인 순위' : '🏆 실시간 팀 순위';
+
+    const showIndiv = isSolo() || liveView === 'indiv';
+    $('liveViewSwitch').style.display = isSolo() ? 'none' : '';
+    $('liveModeTeam').classList.toggle('on', !showIndiv);
+    $('liveModeIndiv').classList.toggle('on', showIndiv);
+    $('liveTitle').textContent = showIndiv ? '🔥 실시간 개인 순위' : '🏆 실시간 팀 순위';
 
     const totalScored = Object.keys(liveScores).length;
     $('liveSub').textContent = `참여 ${totalScored}명`;
 
+    const low = g.better === 'low';
+    // 팀 통계는 좌측 요약 카드용으로 항상 계산
+    const teamRows = !isSolo()
+      ? A.teamStats(liveScores, state.game, N())
+          .filter((x) => x.cnt > 0)
+          .sort((a, b) => (low ? a.val - b.val : b.val - a.val))
+          .map((x) => ({
+            key: 't_' + x.i,
+            name: tName(x.i),
+            color: tColor(x.i),
+            val: x.val,
+            cnt: x.cnt,
+            teamTag: null
+          }))
+      : [];
+
     let rows = [];
-    if (isSolo()) {
-      const low = g.better === 'low';
+    if (showIndiv) {
       for (const pid in liveScores) {
         const s = liveScores[pid];
-        if (!s || !s.name) continue;
+        if (!s) continue;
+        if (isSolo() && !s.name) continue;
+        if (!isSolo() && (s.team == null || s.team < 0 || s.team >= N())) continue;
+        const val = low && !s.done ? (g.penalty != null ? g.penalty : 999) : (Number(s.v) || 0);
+        const displayName = s.nm || s.name || (players[pid] && players[pid].name) || (tName(s.team) + ' #' + pid.slice(-2).toUpperCase());
         rows.push({
           key: 'p_' + pid,
-          name: s.name,
-          color: A.pidColor(pid),
-          val: Number(s.v) || 0,
+          name: displayName,
+          color: isSolo() ? A.pidColor(pid) : tColor(s.team),
+          val,
           cnt: null,
+          teamTag: isSolo() ? null : tName(s.team),
           done: !!s.done
         });
       }
       rows.sort((a, b) => (low ? a.val - b.val : b.val - a.val));
     } else {
-      const st = A.teamStats(liveScores, state.game, N());
-      const low = g.better === 'low';
-      rows = st
-        .filter((x) => x.cnt > 0)
-        .sort((a, b) => (low ? a.val - b.val : b.val - a.val))
-        .map((x) => ({
-          key: 't_' + x.i,
-          name: tName(x.i),
-          color: tColor(x.i),
-          val: x.val,
-          cnt: x.cnt
-        }));
+      rows = teamRows;
     }
 
     const maxVal = Math.max(1, ...rows.map((r) => Math.abs(r.val || 0)));
     const listEl = $('liveList');
-    const topRows = rows.slice(0, 20);
+    const topRows = rows.slice(0, 24);
     if (!topRows.length) {
       listEl.innerHTML = '<div class="muted" style="padding:30px;text-align:center">참가자 기록을 기다리는 중...</div>';
     } else {
       const placeholder = listEl.querySelector('.muted');
       if (placeholder) placeholder.remove();
-      const rowH = 58;
+      const rowH = 56;
       listEl.style.minHeight = (topRows.length * rowH) + 'px';
       const activeKeys = new Set();
       topRows.forEach((r, i) => {
@@ -473,7 +488,7 @@
           row = document.createElement('div');
           row.className = 'lrow';
           row.dataset.k = key;
-          row.innerHTML = `<div class="fill"></div><span class="rk"></span><span class="dot"></span><span class="nm"></span><span class="ct"></span><span class="vl"></span>`;
+          row.innerHTML = `<div class="fill"></div><span class="rk"></span><span class="dot"></span><span class="tbadge"></span><span class="nm"></span><span class="ct"></span><span class="vl"></span>`;
           row.style.top = (i * rowH) + 'px';
           listEl.appendChild(row);
         }
@@ -484,6 +499,14 @@
         fill.style.background = r.color;
         row.querySelector('.rk').textContent = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : (i + 1) + '위';
         row.querySelector('.dot').style.background = r.color;
+        const tb = row.querySelector('.tbadge');
+        if (r.teamTag) {
+          tb.textContent = r.teamTag;
+          tb.style.background = r.color;
+          tb.style.display = '';
+        } else {
+          tb.style.display = 'none';
+        }
         row.querySelector('.nm').textContent = r.name;
         const ctEl = row.querySelector('.ct');
         ctEl.textContent = r.cnt != null ? r.cnt + '명' : '';
@@ -496,17 +519,24 @@
     }
 
     const top1 = rows[0];
+    const topTeam = teamRows[0];
     $('playStats').innerHTML = `
       <div class="stat-card hot">
-        <div class="l">현재 1위</div>
+        <div class="l">${showIndiv ? '현재 개인 1위 🔥' : '현재 팀 1위 🏆'}</div>
         <div class="v disp" style="color:var(--accent)">${top1 ? A.esc(top1.name) : '-'}</div>
-        <div class="s">${top1 ? A.esc(A.formatVal(state.game, top1.val)) : '집계 대기 중'}</div>
+        <div class="s">${top1 ? (top1.teamTag ? A.esc(top1.teamTag) + ' · ' : '') + A.esc(A.formatVal(state.game, top1.val)) : '집계 대기 중'}</div>
       </div>
+      ${!isSolo() && showIndiv ? `
+      <div class="stat-card">
+        <div class="l">현재 팀 평균 1위</div>
+        <div class="v disp" style="color:${topTeam ? topTeam.color : 'var(--text)'}">${topTeam ? A.esc(topTeam.name) : '-'}</div>
+        <div class="s">${topTeam ? '평균 ' + A.esc(A.formatVal(state.game, topTeam.val)) : '집계 대기 중'}</div>
+      </div>` : `
       <div class="stat-card">
         <div class="l">실시간 참여 인원</div>
         <div class="v disp">${totalScored}명</div>
         <div class="s">라운드 #${state.round}</div>
-      </div>
+      </div>`}
       <div class="stat-card">
         <div class="l">기록 기준</div>
         <div class="v" style="font-size:20px;font-weight:800">${g.better === 'low' ? '낮을수록 우승 ⚡' : '높을수록 우승 🔥'}</div>
@@ -932,6 +962,15 @@
   $('btnBackMenu').onclick = () => setState({ phase: 'menu', round: Math.max(0, (state.round || 1) - 1) });
   $('btnStartNow').onclick = startPlaying;
 
+  function setLiveView(mode) {
+    liveView = mode === 'indiv' ? 'indiv' : 'team';
+    localStorage.setItem('toktok-live-view', liveView);
+    $('liveList').innerHTML = '';
+    if (state.phase === 'playing') renderPlaying();
+  }
+  $('liveModeTeam').onclick = () => setLiveView('team');
+  $('liveModeIndiv').onclick = () => setLiveView('indiv');
+
   $('btnStopNow').onclick = stopNow;
   $('btnCancelRound').onclick = cancelRound;
 
@@ -1000,6 +1039,7 @@
     if (e.code === 'Space') { e.preventDefault(); advance(); }
     else if (e.key === 'r' || e.key === 'R') spinRandom();
     else if (e.key === 'e' || e.key === 'E') stopNow();
+    else if ((e.key === 't' || e.key === 'T') && state.phase === 'playing' && !isSolo()) setLiveView(liveView === 'team' ? 'indiv' : 'team');
     else if (e.key === 'q' || e.key === 'Q') setOv('qr');
     else if (e.key === 's' || e.key === 'S') setOv('rank');
     else if (e.key === 'p' || e.key === 'P') setOv('bonus');
