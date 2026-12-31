@@ -19,10 +19,14 @@
   let curState = { phase: 'lobby' };
   let curConfig = { mode: 'team' };
 
-  const sendCmd = (a, d) => {
+  const sendCmd = (a, d, feedback) => {
     const id = 'c' + Date.now() + Math.random().toString(36).slice(2, 6);
     db.set(`${R}/cmds/${id}`, { k: key, a, d: d === undefined ? null : d, at: db.now() });
     A.H.vib(40);
+    if (feedback) {
+      $('rmSetHint').textContent = '✓ ' + feedback;
+      $('rmSetHint').style.color = 'var(--primary)';
+    }
   };
 
   const phaseNames = {
@@ -35,23 +39,24 @@
   };
 
   function syncSettingsUI() {
-    const isReady = curState.phase === 'ready';
+    const isPlaying = curState.phase === 'playing';
     const g = curState.game && G[curState.game];
     const dur = curState.dur || (g && g.dur) || 15;
     const cap = curState.cap || 0;
     const isSolo = A.isSolo(curConfig);
 
-    $('rmSettingsCard').classList.toggle('rm-card-off', !isReady);
-    $('rmSetHint').textContent = isReady ? '지금 바로 변경 가능' : '준비 화면에서 활성화돼요';
+    $('rmSettingsCard').classList.toggle('rm-card-off', isPlaying);
+    $('rmSetHint').style.color = '';
+    $('rmSetHint').textContent = isPlaying ? '게임 종료 후 변경 가능' : '지금 바로 변경 가능';
     $('rmDurVal').textContent = dur + '초';
     $('rmCapWrap').style.display = isSolo ? 'none' : 'flex';
     $('rmCapVal').textContent = cap > 0 ? `팀당 ${cap}명` : '제한 없음';
 
     $('rmDurChips').querySelectorAll('button[data-dur]').forEach((b) => {
-      b.classList.toggle('on', isReady && +b.dataset.dur === dur);
+      b.classList.toggle('on', !isPlaying && +b.dataset.dur === dur);
     });
     $('rmCapChips').querySelectorAll('button[data-cap]').forEach((b) => {
-      b.classList.toggle('on', isReady && +b.dataset.cap === cap);
+      b.classList.toggle('on', !isPlaying && +b.dataset.cap === cap);
     });
   }
 
@@ -90,21 +95,21 @@
   $('rmFinal').onclick = () => sendCmd('final');
 
   // 제한시간 제어
-  $('rmDurMinus').onclick = () => sendCmd('dur', -5);
-  $('rmDurPlus').onclick = () => sendCmd('dur', 5);
-  $('rmDurDef').onclick = () => sendCmd('durDef');
+  $('rmDurMinus').onclick = () => sendCmd('dur', -5, '제한시간 −5초');
+  $('rmDurPlus').onclick = () => sendCmd('dur', 5, '제한시간 +5초');
+  $('rmDurDef').onclick = () => sendCmd('durDef', null, '기본 제한시간');
   $('rmDurChips').onclick = (e) => {
     const b = e.target.closest('button[data-dur]');
-    if (b) sendCmd('durSet', +b.dataset.dur);
+    if (b) sendCmd('durSet', +b.dataset.dur, `제한시간 ${b.dataset.dur}초`);
   };
 
   // 팀당 선수 제어
-  $('rmCapMinus').onclick = () => sendCmd('cap', -1);
-  $('rmCapPlus').onclick = () => sendCmd('cap', 1);
-  $('rmCapOff').onclick = () => sendCmd('capSet', 0);
+  $('rmCapMinus').onclick = () => sendCmd('cap', -1, '팀당 선수 −1');
+  $('rmCapPlus').onclick = () => sendCmd('cap', 1, '팀당 선수 +1');
+  $('rmCapOff').onclick = () => sendCmd('capSet', 0, '인원 제한 해제');
   $('rmCapChips').onclick = (e) => {
     const b = e.target.closest('button[data-cap]');
-    if (b) sendCmd('capSet', +b.dataset.cap);
+    if (b) sendCmd('capSet', +b.dataset.cap, +b.dataset.cap > 0 ? `팀당 ${b.dataset.cap}명` : '인원 제한 해제');
   };
 
   document.querySelectorAll('[data-ov]').forEach((b) => {

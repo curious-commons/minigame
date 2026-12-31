@@ -37,6 +37,8 @@
   let spinning = false;
   let activeOv = null;
   let liveView = localStorage.getItem('toktok-live-view') || 'team'; // 'team' | 'indiv'
+  let prefCap = 0;
+  let prefDur = null;
   let liveUnsub = null;
   let liveRound = null;
   let playTickIv = null;
@@ -212,7 +214,7 @@
         db.remove(R + '/cmds/' + id).catch(() => {});
         if (handledCmds.has(id)) continue;
         handledCmds.add(id);
-        if (!c || c.k !== rkey || Math.abs(db.now() - (c.at || 0)) > 25000) continue;
+        if (!c || c.k !== rkey) continue;
         $('remoteStatus').textContent = '✅ 리모컨 연결됨';
         $('btnRemote').textContent = '🎮 리모컨 ✅';
         handleRemoteCmd(c.a, c.d);
@@ -719,15 +721,18 @@
   function pickGame(id) {
     if (!G[id]) return;
     const nextRound = (state.round || 0) + 1;
+    const useDur = prefDur != null ? prefDur : G[id].dur;
+    const useCap = isSolo() ? 0 : prefCap;
     setState({
       phase: 'ready',
       game: id,
       round: nextRound,
-      dur: G[id].dur,
-      cap: 0,
+      dur: useDur,
+      cap: useCap,
       sel: null,
       kick: null
     });
+    if (useCap > 0) assignCapPlayers();
   }
 
   function startPlaying() {
@@ -935,23 +940,34 @@
   }
 
   // ---------- 리모컨 명령 처리 ----------
+  function applyDuration(nextDur, isDefault) {
+    if (state.phase === 'playing') return;
+    const val = Math.max(10, Math.min(120, nextDur));
+    prefDur = isDefault ? null : val;
+    setState({ dur: val });
+    showToast('🎮 리모컨 설정', `⏱ 제한시간 ${val}초`, isDefault ? '기본값으로 복원됨' : '');
+  }
+
+  function applyCap(nextCap) {
+    if (state.phase === 'playing' || isSolo()) return;
+    const val = Math.max(0, Math.min(10, nextCap));
+    prefCap = val;
+    setState({ cap: val, sel: val === 0 ? null : state.sel });
+    if (val > 0 && state.phase === 'ready') assignCapPlayers();
+    showToast('🎮 리모컨 설정', val > 0 ? `👥 팀당 ${val}명` : '👥 인원 제한 해제', '');
+  }
+
   function handleRemoteCmd(action, data) {
+    const curDur = state.dur || (state.game && G[state.game] && G[state.game].dur) || 15;
     if (action === 'advance') advance();
     else if (action === 'pick' && G[data]) pickGame(data);
     else if (action === 'random') { if (state.phase !== 'menu') setState({ phase: 'menu' }); setTimeout(spinRandom, 80); }
     else if (action === 'back') setState({ phase: 'menu' });
-    else if (action === 'dur' && state.phase === 'ready') setState({ dur: Math.max(10, Math.min(120, (state.dur || (G[state.game] && G[state.game].dur) || 15) + (+data || 0))) });
-    else if (action === 'durSet' && state.phase === 'ready') setState({ dur: Math.max(10, Math.min(120, +data || 15)) });
-    else if (action === 'durDef' && state.phase === 'ready' && G[state.game]) setState({ dur: G[state.game].dur });
-    else if (action === 'cap' && state.phase === 'ready' && !isSolo()) {
-      const nextCap = Math.max(0, Math.min(10, (state.cap || 0) + (+data || 0)));
-      setState({ cap: nextCap, sel: nextCap === 0 ? null : state.sel });
-      if (nextCap > 0) assignCapPlayers();
-    } else if (action === 'capSet' && state.phase === 'ready' && !isSolo()) {
-      const nextCap = Math.max(0, Math.min(10, +data || 0));
-      setState({ cap: nextCap, sel: nextCap === 0 ? null : state.sel });
-      if (nextCap > 0) assignCapPlayers();
-    }
+    else if (action === 'dur') applyDuration(curDur + (+data || 0), false);
+    else if (action === 'durSet') applyDuration(+data || 15, false);
+    else if (action === 'durDef') applyDuration((state.game && G[state.game] && G[state.game].dur) || 15, true);
+    else if (action === 'cap') applyCap((state.cap != null ? state.cap : prefCap) + (+data || 0));
+    else if (action === 'capSet') applyCap(+data || 0);
     else if (action === 'stop') stopNow();
     else if (action === 'cancel') cancelRound();
     else if (action === 'final') setState({ phase: 'final', reveal: 0 });
@@ -1037,12 +1053,12 @@
   $('btnRandom').onclick = spinRandom;
   $('btnToFinal').onclick = () => setState({ phase: 'final', reveal: 0 });
 
-  $('durMinus').onclick = () => setState({ dur: Math.max(10, (state.dur || 15) - 5) });
-  $('durPlus').onclick = () => setState({ dur: Math.min(120, (state.dur || 15) + 5) });
-  $('durDef').onclick = () => G[state.game] && setState({ dur: G[state.game].dur });
-  $('capMinus').onclick = () => { setState({ cap: Math.max(0, (state.cap || 0) - 1), sel: null }); assignCapPlayers(); };
-  $('capPlus').onclick = () => { setState({ cap: Math.min(10, (state.cap || 0) + 1) }); assignCapPlayers(); };
-  $('capOff').onclick = () => setState({ cap: 0, sel: null });
+  $('durMinus').onclick = () => { const v = Math.max(10, (state.dur || 15) - 5); prefDur = v; setState({ dur: v }); };
+  $('durPlus').onclick = () => { const v = Math.min(120, (state.dur || 15) + 5); prefDur = v; setState({ dur: v }); };
+  $('durDef').onclick = () => { prefDur = null; if (G[state.game]) setState({ dur: G[state.game].dur }); };
+  $('capMinus').onclick = () => { const v = Math.max(0, (state.cap || 0) - 1); prefCap = v; setState({ cap: v, sel: null }); assignCapPlayers(); };
+  $('capPlus').onclick = () => { const v = Math.min(10, (state.cap || 0) + 1); prefCap = v; setState({ cap: v }); assignCapPlayers(); };
+  $('capOff').onclick = () => { prefCap = 0; setState({ cap: 0, sel: null }); };
   $('slotWrap').onclick = (e) => {
     const b = e.target.closest('[data-kick]');
     if (!b) return;
