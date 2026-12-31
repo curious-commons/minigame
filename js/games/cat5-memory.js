@@ -139,7 +139,7 @@
         const icons = H.shuffle(pool).slice(0, 8);
         const deck = H.shuffle([...icons, ...icons]);
         grid.innerHTML = deck.map((ic, i) =>
-          `<button class="mg-cell" data-i="${i}" data-ic="${ic}" style="background:linear-gradient(135deg,#ff3e8a,#6366f1);font-size:30px">?</button>`
+          `<button class="mg-cell" data-i="${i}" data-ic="${ic}" style="background:linear-gradient(135deg,#ff8524,#f59e0b);color:#ffffff;font-size:30px">?</button>`
         ).join('');
         grid.querySelectorAll('button').forEach((b) => {
           H.tap(b, () => {
@@ -151,13 +151,13 @@
               const [a, c] = open;
               if (a.dataset.ic === c.dataset.ic) {
                 a.dataset.matched = '1'; c.dataset.matched = '1';
-                a.style.background = '#14532d'; c.style.background = '#14532d';
+                a.style.background = '#dcfce7'; c.style.background = '#dcfce7';
                 open = []; left--; sc.add(1); H.note(sc.v);
                 if (left <= 0) timer = setTimeout(build, 350);
               } else {
                 lock = true;
                 timer = setTimeout(() => {
-                  [a, c].forEach((x) => { x.textContent = '?'; x.style.background = 'linear-gradient(135deg,#ff3e8a,#6366f1)'; x.style.color = '#fff'; });
+                  [a, c].forEach((x) => { x.textContent = '?'; x.style.background = 'linear-gradient(135deg,#ff8524,#f59e0b)'; x.style.color = '#fff'; });
                   open = []; lock = false;
                 }, 460);
               }
@@ -444,7 +444,7 @@
         <div class="p-card">
           <div style="font-size:16px;color:var(--muted)">목표 길이</div>
           <div id="lmGoal" class="disp" style="font-size:58px;color:var(--accent)">50%</div>
-          <div style="width:100%;height:34px;background:#0b1026;border:2px solid var(--border);border-radius:12px;overflow:hidden;margin-top:10px">
+          <div style="width:100%;height:34px;background:#f1efe9;border:2px solid var(--border);border-radius:12px;overflow:hidden;margin-top:10px">
             <div id="lmFill" style="height:100%;width:0%;background:linear-gradient(90deg,#22d3ee,#ff3e8a)"></div>
           </div>
           <div id="lmRes" class="mg-judge" style="margin-top:8px;font-size:22px"></div>

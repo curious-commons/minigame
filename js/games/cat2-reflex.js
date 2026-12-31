@@ -306,10 +306,10 @@
         const d = H.pick(dirs);
         const rev = Math.random() < 0.45;
         want = rev ? d.opp : d.k;
-        card.style.borderColor = rev ? '#f43f5e' : '#38bdf8';
-        card.style.background = rev ? 'rgba(136,19,55,0.45)' : 'rgba(12,74,110,0.45)';
+        card.style.borderColor = rev ? '#e11d48' : '#0ea5e9';
+        card.style.background = rev ? '#fff1f2' : '#f0f9ff';
         rule.textContent = rev ? '🔴 반대로 누르세요!' : '🔵 그대로 누르세요!';
-        rule.style.color = rev ? '#fda4af' : '#7dd3fc';
+        rule.style.color = rev ? '#be123c' : '#0369a1';
         sym.textContent = d.sym;
       };
       next();
@@ -385,7 +385,7 @@
         if (!on) return;
         state = 'wait';
         box.style.borderColor = 'var(--border)';
-        box.style.background = 'rgba(24,34,78,0.92)';
+        box.style.background = '#ffffff';
         icon.textContent = '🤠';
         word.textContent = '집중...';
         timer = setTimeout(() => {
@@ -393,13 +393,13 @@
           const isReal = Math.random() < 0.62;
           if (isReal) {
             state = 'real'; fireAt = performance.now();
-            box.style.borderColor = '#4ade80'; box.style.background = 'rgba(20,83,45,0.6)';
+            box.style.borderColor = '#16a34a'; box.style.background = '#ecfdf5';
             icon.textContent = '💥'; word.textContent = '발사!!';
             A.beep(900, 80, 0.12);
             timer = setTimeout(schedule, 1100);
           } else {
             state = 'fake';
-            box.style.borderColor = '#f43f5e'; box.style.background = 'rgba(136,19,55,0.55)';
+            box.style.borderColor = '#e11d48'; box.style.background = '#fff1f2';
             icon.textContent = '😈'; word.textContent = H.pick(fakes);
             timer = setTimeout(schedule, 950);
           }

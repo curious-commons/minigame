@@ -3,12 +3,12 @@
   const A = (window.ARCADE = window.ARCADE || {});
 
   A.CATS = {
-    action:    { name: '액티브·터치',  color: '#FF3E8A' },
-    reflex:    { name: '순발력·타이밍', color: '#FFD43B' },
-    arcade:    { name: '아케이드·조작', color: '#22D3EE' },
-    brain:     { name: '두뇌·수리',    color: '#4ADE80' },
-    memory:    { name: '기억·눈썰미',  color: '#A78BFA' },
-    quizsense: { name: '퀴즈·소리·센서', color: '#FB923C' }
+    action:    { name: '액티브·터치',    color: '#F97316' },
+    reflex:    { name: '순발력·타이밍',  color: '#D97706' },
+    arcade:    { name: '아케이드·조작',  color: '#0EA5E9' },
+    brain:     { name: '두뇌·수리',      color: '#16A34A' },
+    memory:    { name: '기억·눈썰미',    color: '#8B5CF6' },
+    quizsense: { name: '퀴즈·소리·센서', color: '#EC4899' }
   };
 
   A.GAMES = {

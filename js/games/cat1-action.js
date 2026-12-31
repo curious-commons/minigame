@@ -30,7 +30,7 @@
     dual_sprint(el, api) {
       el.innerHTML = `
         ${H.topBar('거리', '왼발 · 오른발 번갈아 탭!')}
-        <div style="position:relative;width:100%;max-width:420px;height:62px;background:repeating-linear-gradient(90deg,#18224e 0 36px,#212f68 36px 72px);border:2px solid var(--border);border-radius:14px;overflow:hidden">
+        <div style="position:relative;width:100%;max-width:420px;height:62px;background:repeating-linear-gradient(90deg,#fef3c7 0 36px,#fde68a 36px 72px);border:2px solid #f5cb69;border-radius:14px;overflow:hidden">
           <div id="dsRun" style="position:absolute;left:4%;top:8px;font-size:40px;transform:scaleX(-1);transition:left .1s">🏃</div>
           <div style="position:absolute;right:10px;top:12px;font-size:32px">🏁</div>
         </div>
@@ -263,7 +263,7 @@
     red_green_dash(el, api, round) {
       el.innerHTML = `
         ${H.topBar('전진 거리', '초록불엔 연타 · 빨간불엔 정지!')}
-        <div id="rgBox" style="width:100%;max-width:420px;border-radius:20px;padding:18px;background:#14532d;border:3px solid #4ade80;transition:background .15s">
+        <div id="rgBox" style="width:100%;max-width:420px;border-radius:20px;padding:18px;background:#ecfdf5;border:3px solid #16a34a;color:#14532d;transition:background .15s">
           <div id="rgIcon" style="font-size:66px;line-height:1">🟢</div>
           <div id="rgTxt" class="disp" style="font-size:28px;margin-top:6px">달려라! 연타!</div>
         </div>
@@ -310,15 +310,15 @@
           if (red !== curRed) {
             curRed = red;
             if (red) {
-              box.style.background = '#7f1d1d'; box.style.borderColor = '#f43f5e';
+              box.style.background = '#fff1f2'; box.style.borderColor = '#e11d48'; box.style.color = '#9f1239';
               icon.textContent = '🔴'; txt.textContent = '멈춰!! 움직이지 마!';
               A.beep(320, 120, 0.1);
             } else {
-              box.style.background = '#14532d'; box.style.borderColor = '#4ade80';
+              box.style.background = '#ecfdf5'; box.style.borderColor = '#16a34a'; box.style.color = '#14532d';
               icon.textContent = '🟢'; txt.textContent = '초록불! 달려요!';
             }
           } else if (warn) {
-            box.style.background = '#713f12'; box.style.borderColor = '#ffd43b';
+            box.style.background = '#fefce8'; box.style.borderColor = '#eab308'; box.style.color = '#854d0e';
             icon.textContent = '🟡'; txt.textContent = '곧 멈춰요...';
           }
         },
@@ -389,7 +389,7 @@
         <div class="p-card" style="display:flex;flex-direction:column;align-items:center;gap:8px">
           <div id="dtLayer" style="font-size:66px;line-height:1">🟫</div>
           <div id="dtInfo" style="font-weight:800;font-size:19px">부드러운 흙층</div>
-          <div style="width:100%;height:14px;background:#0b1026;border-radius:99px;overflow:hidden;border:1px solid var(--border)">
+          <div style="width:100%;height:14px;background:#f1efe9;border-radius:99px;overflow:hidden;border:1px solid var(--border)">
             <div id="dtHp" style="height:100%;width:100%;background:var(--accent);transition:width .06s"></div>
           </div>
         </div>

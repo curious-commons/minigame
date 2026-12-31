@@ -69,8 +69,8 @@
         </div>
         <div id="oxRes" style="min-height:28px;font-size:20px;font-weight:900"></div>
         <div class="mg-opts">
-          <button id="oxO" class="mg-opt disp" style="background:#1d4ed8;border-color:#60a5fa;font-size:56px;padding:18px 0">O</button>
-          <button id="oxX" class="mg-opt disp" style="background:#be123c;border-color:#fb7185;font-size:56px;padding:18px 0">X</button>
+          <button id="oxO" class="mg-opt disp" style="background:#0ea5e9;border-color:#0284c7;color:#ffffff;font-size:56px;padding:18px 0">O</button>
+          <button id="oxX" class="mg-opt disp" style="background:#f43f5e;border-color:#e11d48;color:#ffffff;font-size:56px;padding:18px 0">X</button>
         </div>
       `;
       const sc = H.scoreBox(el, api);
@@ -383,7 +383,7 @@
     shake_freeze(el, api, round) {
       el.innerHTML = `
         ${H.topBar('점수', '"흔들어!"엔 마구 흔들고, "얼음!"엔 정지!')}
-        <div id="sfCard" class="p-card" style="padding:26px 16px;border-width:3px;border-color:#4ade80;background:rgba(20,83,45,0.5)">
+        <div id="sfCard" class="p-card" style="padding:26px 16px;border-width:3px;border-color:#16a34a;background:#ecfdf5">
           <div id="sfIcon" style="font-size:78px;line-height:1">📳</div>
           <div id="sfTxt" class="disp" style="font-size:44px;margin-top:6px">흔들어!!</div>
         </div>
@@ -446,12 +446,12 @@
           if (fr !== isFreeze) {
             isFreeze = fr;
             if (fr) {
-              card.style.borderColor = '#38bdf8'; card.style.background = 'rgba(12,74,110,0.65)';
+              card.style.borderColor = '#0ea5e9'; card.style.background = '#f0f9ff';
               icon.textContent = '🧊'; icon.style.transform = '';
               txt.textContent = '얼음!! 멈춰!';
               A.beep(300, 140, 0.1);
             } else {
-              card.style.borderColor = '#4ade80'; card.style.background = 'rgba(20,83,45,0.5)';
+              card.style.borderColor = '#16a34a'; card.style.background = '#ecfdf5';
               icon.textContent = '📳'; txt.textContent = '흔들어!!';
               A.beep(760, 100, 0.1);
             }
@@ -682,8 +682,8 @@
           }
           const diff = Math.abs(now - beatAt);
           const lit = diff < 160;
-          pad.style.background = lit ? 'rgba(255,212,59,0.38)' : 'rgba(24,34,78,0.92)';
-          pad.style.borderColor = lit ? '#ffd43b' : 'var(--border)';
+          pad.style.background = lit ? '#fef08a' : '#ffffff';
+          pad.style.borderColor = lit ? '#f59e0b' : 'var(--border)';
           pad.style.transform = lit ? 'scale(1.04)' : '';
           if (lit && !pad.dataset.beeped) { pad.dataset.beeped = '1'; A.beep(660, 50, 0.06); }
           if (!lit) delete pad.dataset.beeped;

@@ -1,4 +1,4 @@
-/* 참가자 화면 (모바일 최적화) & 미니게임 공통 스타일 */
+/* 참가자 화면 (모바일 최적화) — 따뜻한 크림 & 파스텔 라이트 테마 */
 body {
   touch-action: manipulation;
 }
@@ -11,15 +11,17 @@ body {
   align-items: center;
   gap: 8px;
   z-index: 10;
-  background: linear-gradient(180deg, rgba(11, 16, 38, 0.92), transparent);
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
 }
-.p-head .logo { font-size: 18px; }
+.p-head .logo { font-size: 19px; }
 .p-head .my-tag {
   margin-left: auto;
   padding: 4px 12px;
   border-radius: 999px;
   background: var(--team);
-  color: #0b1026;
+  color: #ffffff;
   font-weight: 900;
   font-size: 13px;
   max-width: 55vw;
@@ -35,24 +37,25 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: calc(54px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom));
+  padding: calc(58px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom));
   text-align: center;
   gap: 14px;
 }
 .scr.on { display: flex; }
 
-.p-title { font-size: 32px; line-height: 1.15; }
-.p-emoji { font-size: 76px; line-height: 1; }
-.p-gname { font-size: 36px; color: var(--accent); }
-.p-rank { font-size: 72px; color: var(--accent); line-height: 1.05; }
+.p-title { font-size: 32px; line-height: 1.15; color: var(--text); }
+.p-emoji { font-size: 74px; line-height: 1; }
+.p-gname { font-size: 34px; color: var(--primary); }
+.p-rank { font-size: 68px; color: var(--primary); line-height: 1.05; }
 
 .p-card {
   width: 100%;
   max-width: 420px;
-  background: rgba(24, 34, 78, 0.92);
-  border: 1px solid var(--border);
-  border-radius: 20px;
+  background: #ffffff;
+  border: 1.5px solid var(--border);
+  border-radius: 22px;
   padding: 18px;
+  box-shadow: var(--shadow);
 }
 
 .p-tgrid {
@@ -67,31 +70,33 @@ body {
 }
 .p-tgrid.many { grid-template-columns: 1fr 1fr 1fr; gap: 7px; }
 .p-tbtn {
-  background: var(--surface);
+  background: #ffffff;
   border: 2px solid var(--border);
-  border-radius: 14px;
+  border-radius: 16px;
   padding: 15px 10px;
   font-size: 18px;
   font-weight: 800;
+  color: var(--text);
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
+  box-shadow: 0 4px 12px rgba(38, 35, 31, 0.05);
 }
 .p-tgrid.many .p-tbtn { font-size: 14px; padding: 11px 6px; }
 .p-tbtn .dot { width: 14px; height: 14px; border-radius: 50%; flex: none; }
-.p-tbtn:active { transform: scale(0.96); }
+.p-tbtn:active { transform: scale(0.96); border-color: var(--primary); background: var(--surface-warm); }
 
 .p-input {
   width: 100%;
   max-width: 420px;
-  font-size: 24px;
+  font-size: 22px;
   font-weight: 800;
   text-align: center;
   padding: 14px;
   border-radius: 14px;
   border: 2px solid var(--border);
-  background: var(--bg-2);
+  background: #ffffff;
 }
 .p-input:focus { outline: none; border-color: var(--primary); }
 
@@ -101,14 +106,14 @@ body {
   top: calc(44px + env(safe-area-inset-top));
   left: 0; right: 0;
   height: 6px;
-  background: rgba(49, 66, 138, 0.55);
+  background: #edeae2;
   z-index: 12;
 }
 .gtimer i {
   display: block;
   height: 100%;
   width: 100%;
-  background: linear-gradient(90deg, var(--cyan), var(--accent), var(--primary));
+  background: linear-gradient(90deg, var(--cyan), #f59e0b, var(--primary));
 }
 
 #gameArea {
@@ -119,7 +124,7 @@ body {
   align-items: center;
   justify-content: center;
   gap: 10px;
-  padding: calc(56px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));
+  padding: calc(58px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));
 }
 
 .cdp {
@@ -130,12 +135,12 @@ body {
   align-items: center;
   justify-content: center;
   gap: 10px;
-  background: rgba(11, 16, 38, 0.94);
+  background: rgba(255, 251, 240, 0.96);
   z-index: 30;
 }
 .cdp.on { display: flex; }
-.cdp .g { font-size: 26px; }
-.cdp .n { font-size: 160px; color: var(--accent); }
+.cdp .g { font-size: 26px; color: var(--text); }
+.cdp .n { font-size: 160px; color: var(--primary); }
 
 /* ================= 미니게임 공용 컴포넌트 ================= */
 .mg-top {
@@ -148,61 +153,67 @@ body {
   color: var(--muted);
   font-weight: 700;
 }
-.mg-top b { font-size: 28px; color: var(--accent); margin-left: 4px; }
-.mg-inst { font-size: 18px; font-weight: 800; line-height: 1.35; max-width: 440px; }
-.mg-sub { font-size: 14px; color: var(--muted); }
-.mg-score-huge { font-size: 82px; color: var(--accent); line-height: 1; }
-.mg-judge { font-size: 28px; font-weight: 900; min-height: 36px; }
+.mg-top b { font-size: 28px; color: var(--primary); margin-left: 4px; }
+.mg-inst { font-size: 18px; font-weight: 800; line-height: 1.35; max-width: 440px; color: var(--text); }
+.mg-sub { font-size: 14px; color: var(--muted); font-weight: 600; }
+.mg-score-huge { font-size: 80px; color: var(--primary); line-height: 1; }
+.mg-judge { font-size: 26px; font-weight: 900; min-height: 36px; color: var(--text); }
 
 .mg-tap-circle {
-  width: min(72vw, 300px);
-  height: min(72vw, 300px);
+  width: min(72vw, 290px);
+  height: min(72vw, 290px);
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 28%, #ff85b3, var(--primary) 60%, #a51452);
-  font-size: 48px;
+  background: radial-gradient(circle at 35% 28%, #ffb266, #ff7a1a 60%, #d95700);
+  color: #ffffff;
+  font-size: 46px;
   font-weight: 900;
-  box-shadow: 0 12px 0 #7b0d3c, 0 18px 44px rgba(255, 62, 138, 0.45);
+  box-shadow: 0 12px 0 #b34700, 0 18px 36px rgba(255, 122, 26, 0.35);
   touch-action: none;
   transition: transform 0.05s;
 }
 .mg-tap-circle.hit, .mg-tap-circle:active {
   transform: translateY(7px);
-  box-shadow: 0 5px 0 #7b0d3c, 0 8px 20px rgba(255, 62, 138, 0.45);
+  box-shadow: 0 5px 0 #b34700, 0 8px 18px rgba(255, 122, 26, 0.35);
 }
 
 .mg-stop-circle {
-  width: min(68vw, 270px);
-  height: min(68vw, 270px);
+  width: min(68vw, 265px);
+  height: min(68vw, 265px);
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 28%, #ff9b9b, #ef4444 60%, #991b1b);
-  font-size: 56px;
+  background: radial-gradient(circle at 35% 28%, #ff9b9b, #ef4444 60%, #b91c1c);
+  color: #ffffff;
+  font-size: 54px;
   font-weight: 900;
-  box-shadow: 0 12px 0 #6b1111;
+  box-shadow: 0 12px 0 #881313, 0 16px 32px rgba(239, 68, 68, 0.3);
   touch-action: none;
 }
-.mg-stop-circle:active { transform: translateY(7px); box-shadow: 0 5px 0 #6b1111; }
+.mg-stop-circle:active { transform: translateY(7px); box-shadow: 0 5px 0 #881313; }
 
 .mg-big-btn {
   width: min(86vw, 360px);
-  padding: 24px 16px;
+  padding: 22px 16px;
   border-radius: 22px;
-  background: linear-gradient(135deg, var(--primary), #ff6b6b);
-  font-size: 32px;
+  background: linear-gradient(135deg, #ff8524, #ff6b00);
+  color: #ffffff;
+  font-size: 30px;
   font-weight: 900;
-  box-shadow: 0 8px 0 #8a1044;
+  box-shadow: 0 8px 0 #c24e00, 0 12px 24px rgba(255, 122, 26, 0.28);
   touch-action: none;
 }
-.mg-big-btn:active { transform: translateY(5px); box-shadow: 0 3px 0 #8a1044; }
+.mg-big-btn:active { transform: translateY(5px); box-shadow: 0 3px 0 #c24e00; }
 
+/* 캔버스 게임 무대는 선명한 대비를 위해 부드러운 딥 슬레이트 유지 */
 .mg-stage {
   position: relative;
   width: 100%;
   max-width: 440px;
   flex: 1;
   min-height: 220px;
-  border-radius: 18px;
-  background: #0d1430;
-  border: 2px solid var(--border);
+  border-radius: 20px;
+  background: #1e293b;
+  color: #f8fafc;
+  border: 3px solid #e6e2d8;
+  box-shadow: 0 10px 26px rgba(38, 35, 31, 0.12);
   overflow: hidden;
   touch-action: none;
 }
@@ -226,22 +237,24 @@ body {
 
 .mg-cell {
   aspect-ratio: 1;
-  border-radius: 12px;
-  background: var(--surface);
+  border-radius: 14px;
+  background: #ffffff;
   border: 2px solid var(--border);
+  color: var(--text);
   font-size: 24px;
   font-weight: 900;
   display: flex;
   align-items: center;
   justify-content: center;
+  box-shadow: 0 3px 8px rgba(38, 35, 31, 0.05);
   touch-action: manipulation;
   transition: transform 0.08s, background 0.1s;
 }
 .mg-cell:active { transform: scale(0.94); }
-.mg-cell.sel { background: var(--primary); border-color: #fff; }
-.mg-cell.done { opacity: 0.14; pointer-events: none; }
-.mg-cell.ok { background: #166534; border-color: var(--green); }
-.mg-cell.bad { background: #881337; border-color: var(--danger); }
+.mg-cell.sel { background: var(--primary); border-color: var(--primary); color: #ffffff; }
+.mg-cell.done { opacity: 0.18; pointer-events: none; }
+.mg-cell.ok { background: #dcfce7; border-color: #16a34a; color: #166534; }
+.mg-cell.bad { background: #ffe4e6; border-color: #e11d48; color: #9f1239; }
 
 .mg-opts {
   display: grid;
@@ -253,18 +266,20 @@ body {
 .mg-opts.one { grid-template-columns: 1fr; }
 .mg-opts.three { grid-template-columns: repeat(3, 1fr); }
 .mg-opt {
-  background: var(--surface);
+  background: #ffffff;
   border: 2px solid var(--border);
   border-radius: 16px;
-  padding: 16px 10px;
+  padding: 15px 10px;
   font-size: 20px;
   font-weight: 800;
+  color: var(--text);
   line-height: 1.25;
+  box-shadow: 0 4px 10px rgba(38, 35, 31, 0.05);
   touch-action: manipulation;
 }
 .mg-opt:active { transform: scale(0.96); }
-.mg-opt.ok { background: #14532d; border-color: var(--green); }
-.mg-opt.bad { background: #881337; border-color: var(--danger); }
+.mg-opt.ok { background: #dcfce7; border-color: #16a34a; color: #14532d; }
+.mg-opt.bad { background: #ffe4e6; border-color: #e11d48; color: #9f1239; }
 
 .mg-pad {
   display: grid;
@@ -274,13 +289,14 @@ body {
   gap: 6px;
 }
 .mg-pad button {
-  background: var(--surface);
+  background: #ffffff;
   border: 2px solid var(--border);
   border-radius: 16px;
-  font-size: 34px;
+  font-size: 32px;
   font-weight: 900;
+  box-shadow: 0 4px 10px rgba(38, 35, 31, 0.06);
 }
-.mg-pad button:active { transform: scale(0.93); background: var(--primary); }
+.mg-pad button:active { transform: scale(0.93); background: var(--surface-warm); border-color: var(--primary); }
 
 .mg-keys {
   display: grid;
@@ -290,14 +306,16 @@ body {
   max-width: 340px;
 }
 .mg-keys button {
-  background: var(--surface);
+  background: #ffffff;
   border: 2px solid var(--border);
   border-radius: 14px;
   padding: 13px 0;
   font-size: 24px;
   font-weight: 900;
+  color: var(--text);
+  box-shadow: 0 3px 8px rgba(38, 35, 31, 0.05);
 }
-.mg-keys button.ok { background: var(--primary); border-color: var(--primary); font-size: 18px; }
+.mg-keys button.ok { background: var(--primary); border-color: var(--primary); color: #ffffff; font-size: 18px; }
 .mg-keys button:active { transform: scale(0.94); }
 
 .mg-meter-wrap {
@@ -307,14 +325,14 @@ body {
   gap: 20px;
   width: 100%;
   max-width: 420px;
-  height: min(40vh, 260px);
+  height: min(40vh, 250px);
 }
 .mg-meter {
   position: relative;
   width: 66px;
   height: 100%;
   border-radius: 20px;
-  background: #0d1430;
+  background: #f1efe9;
   border: 2px solid var(--border);
   overflow: hidden;
 }
@@ -322,14 +340,14 @@ body {
   position: absolute;
   left: 0; right: 0; bottom: 0;
   height: 0;
-  background: linear-gradient(0deg, var(--green), var(--accent) 55%, var(--primary));
+  background: linear-gradient(0deg, #22c55e, #f59e0b 55%, #ff7a1a);
   transition: height 0.05s;
 }
 .mg-meter b {
   position: absolute;
   left: 0; right: 0;
   height: 3px;
-  background: #fff;
+  background: #26231f;
 }
 
 .mg-fullpad {
@@ -341,12 +359,13 @@ body {
   justify-content: center;
   gap: 12px;
   padding: 20px;
+  color: #ffffff;
   touch-action: none;
   z-index: 6;
 }
 .mg-dots { display: flex; gap: 10px; }
-.mg-dots i { width: 14px; height: 14px; border-radius: 50%; background: rgba(255, 255, 255, 0.25); }
-.mg-dots i.on { background: #fff; }
+.mg-dots i { width: 14px; height: 14px; border-radius: 50%; background: rgba(255, 255, 255, 0.32); }
+.mg-dots i.on { background: #ffffff; }
 
 .mg-toast {
   position: fixed;
@@ -355,20 +374,21 @@ body {
   opacity: 0;
   pointer-events: none;
   z-index: 50;
-  background: rgba(11, 16, 38, 0.96);
-  border: 3px solid var(--accent);
+  background: #ffffff;
+  border: 3px solid var(--primary);
   border-radius: 22px;
   padding: 20px 30px;
   text-align: center;
+  box-shadow: 0 18px 44px rgba(255, 122, 26, 0.25);
   transition: opacity 0.2s, transform 0.22s;
 }
 .mg-toast.on { opacity: 1; transform: translate(-50%, -50%) scale(1); }
 
 body.flash-bad { animation: flashBad 0.25s; }
 @keyframes flashBad {
-  30% { box-shadow: inset 0 0 0 9999px rgba(244, 63, 94, 0.28); }
+  30% { box-shadow: inset 0 0 0 9999px rgba(225, 29, 72, 0.2); }
 }
 body.flash-ok { animation: flashOk 0.22s; }
 @keyframes flashOk {
-  30% { box-shadow: inset 0 0 0 9999px rgba(74, 222, 128, 0.18); }
+  30% { box-shadow: inset 0 0 0 9999px rgba(22, 163, 74, 0.16); }
 }

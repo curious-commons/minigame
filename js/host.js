@@ -333,7 +333,7 @@
 
   function renderMenu() {
     // 카테고리 탭
-    const tabs = [{ k: 'all', name: `전체 (${A.GAME_ORDER.length})`, color: '#ffffff' }]
+    const tabs = [{ k: 'all', name: `전체 (${A.GAME_ORDER.length})`, color: '#ff7a1a' }]
       .concat(Object.keys(A.CATS).map((k) => ({
         k,
         name: `${A.CATS[k].name} (${A.GAME_ORDER.filter((id) => G[id].cat === k).length})`,
