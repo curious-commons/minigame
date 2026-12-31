@@ -153,7 +153,7 @@
   }
 
   // ---------- 방 초기화 & 구독 ----------
-  async function initRoom(forceNew) {
+  async function initRoom(forceNew, customTitle) {
     unsubs.forEach((fn) => fn && fn());
     unsubs = [];
     if (liveUnsub) { liveUnsub(); liveUnsub = null; }
@@ -165,7 +165,7 @@
       localStorage.setItem('toktok-arcade-room', code);
       R = A.DB_PREFIX + '/' + code;
       rkey = genKey();
-      config = { teams: 6, mode: 'team', names: {}, title: '' };
+      config = { teams: 6, mode: 'team', names: {}, title: customTitle || '' };
       state = { phase: 'lobby', round: 0 };
       players = {}; results = {}; liveScores = {};
     }
@@ -793,7 +793,53 @@
   }
 
   // ---------- 오버레이 ----------
-  const OV_MAP = { qr: 'ovQR', rank: 'ovRank', bonus: 'ovBonus', remote: 'ovRemote', server: 'ovServer' };
+  const OV_MAP = { qr: 'ovQR', rank: 'ovRank', bonus: 'ovBonus', remote: 'ovRemote', server: 'ovServer', newevent: 'ovNewEvent' };
+  let neMode = 'new'; // 'new' | 'rename'
+  let neSuffix = '오락실';
+
+  function buildEventTitle() {
+    const raw = ($('neOrgIn').value || '').replace(/\s+/g, ' ').trim().slice(0, 20);
+    if (!raw) return '';
+    if (!neSuffix) return raw;
+    if (raw.endsWith(neSuffix)) return raw;
+    return `${raw} ${neSuffix}`;
+  }
+
+  function updateEventPreview() {
+    $('nePreview').innerHTML = A.brandHTML(buildEventTitle(), false);
+  }
+
+  function openEventModal(mode) {
+    neMode = mode;
+    const isRename = mode === 'rename';
+    $('neModalTitle').textContent = isRename ? '✏️ 행사 이름 변경' : '🎉 새 행사 만들기';
+    $('neModalSub').innerHTML = isRename
+      ? '교회 · 학교 · 회사 이름을 바꾸면<br>진행 화면과 모든 참가자 화면의 제목이 즉시 반영됩니다.'
+      : '진행하는 교회 · 학교 · 회사 이름을 입력하면<br>새 방 코드가 발급되고 화면 제목이 해당 행사 이름으로 바뀝니다.';
+    $('neSubmitBtn').textContent = isRename ? '✅ 이름 적용하기' : '🚀 새 행사 시작하기';
+
+    const curTitle = isRename ? ((config && config.title) || '') : '';
+    const suffixes = ['오락실', '게임파티', '운동회', '축제'];
+    const matchedSuf = suffixes.find((s) => curTitle.endsWith(' ' + s));
+    if (isRename && curTitle) {
+      if (matchedSuf) {
+        neSuffix = matchedSuf;
+        $('neOrgIn').value = curTitle.slice(0, -(matchedSuf.length + 1));
+      } else {
+        neSuffix = '';
+        $('neOrgIn').value = curTitle;
+      }
+    } else {
+      neSuffix = '오락실';
+      $('neOrgIn').value = '';
+    }
+    $('neSuffixChips').querySelectorAll('button').forEach((b) => {
+      b.classList.toggle('on', b.dataset.suf === neSuffix);
+    });
+    updateEventPreview();
+    setOv('newevent');
+    setTimeout(() => $('neOrgIn').focus(), 60);
+  }
   function setOv(name) {
     activeOv = activeOv === name ? null : name;
     Object.keys(OV_MAP).forEach((k) => $(OV_MAP[k]).classList.toggle('on', activeOv === k));
@@ -904,13 +950,28 @@
     if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
     else document.exitFullscreen().catch(() => {});
   };
-  $('btnNewRoom').onclick = () => {
-    if (confirm('새 방 코드를 발급해 새 행사를 시작할까요?')) initRoom(true);
-  };
+  $('btnNewRoom').onclick = () => openEventModal('new');
+  $('btnEditTitle').onclick = () => openEventModal('rename');
 
-  $('btnEditTitle').onclick = () => {
-    const t = prompt('행사 제목을 입력하세요 (비우면 기본 "톡톡 오락실")', config.title || '');
-    if (t !== null) db.set(R + '/config/title', t.trim().slice(0, 24));
+  $('neOrgIn').oninput = updateEventPreview;
+  $('neSuffixChips').onclick = (e) => {
+    const b = e.target.closest('button[data-suf]');
+    if (!b) return;
+    neSuffix = b.dataset.suf;
+    $('neSuffixChips').querySelectorAll('button').forEach((btn) => btn.classList.toggle('on', btn === b));
+    updateEventPreview();
+  };
+  $('neForm').onsubmit = (e) => {
+    e.preventDefault();
+    const title = buildEventTitle();
+    setOv(null);
+    if (neMode === 'rename') {
+      db.set(R + '/config/title', title);
+      showToast('행사 이름 변경', A.brandText(title), '');
+    } else {
+      initRoom(true, title);
+      showToast('새 행사 시작!', A.brandText(title), '새 QR 코드가 발급되었어요');
+    }
   };
   $('btnCopyJoin').onclick = () => {
     navigator.clipboard && navigator.clipboard.writeText(playURL);

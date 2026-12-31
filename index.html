@@ -237,6 +237,38 @@
   <div class="muted" id="remoteStatus">리모컨 연결 대기 중</div>
 </div>
 
+<!-- 새 행사 / 행사 이름 설정 오버레이 -->
+<div class="overlay" id="ovNewEvent">
+  <button class="btn-ghost ov-close" data-close>✕ 닫기 (ESC)</button>
+  <div class="ov-title disp" id="neModalTitle">🎉 새 행사 만들기</div>
+  <div class="muted" id="neModalSub" style="text-align:center;line-height:1.5">
+    진행하는 교회 · 학교 · 회사 이름을 입력하면<br>진행 화면과 모든 참가자 화면의 제목이 해당 행사 이름으로 바뀝니다.
+  </div>
+  <form class="cfg-form" id="neForm" style="gap:14px">
+    <div class="card" style="text-align:center;padding:22px 16px">
+      <div class="muted" style="font-size:12px;margin-bottom:6px">화면 표시 미리보기</div>
+      <div id="nePreview" class="disp brand" style="font-size:44px;line-height:1.15"><b>톡톡</b> <i>오락실</i></div>
+    </div>
+    <label>교회 · 학교 · 회사 (또는 행사 이름)
+      <input id="neOrgIn" maxlength="20" placeholder="예: 사랑의교회, 한빛초등학교, 톡톡컴퍼니" autocomplete="off" style="font-size:20px;padding:12px 14px;font-weight:800">
+    </label>
+    <div>
+      <div class="muted" style="font-size:13px;font-weight:700;margin-bottom:8px">뒤에 붙일 타이틀</div>
+      <div class="bn-chips" id="neSuffixChips" style="justify-content:flex-start">
+        <button type="button" class="on" data-suf="오락실">오락실</button>
+        <button type="button" data-suf="게임파티">게임파티</button>
+        <button type="button" data-suf="운동회">운동회</button>
+        <button type="button" data-suf="축제">축제</button>
+        <button type="button" data-suf="">붙이지 않음</button>
+      </div>
+    </div>
+    <div class="row" style="justify-content:flex-end;margin-top:6px">
+      <button type="button" class="btn-ghost" data-close>취소</button>
+      <button type="submit" class="btn-primary" id="neSubmitBtn">🚀 새 행사 시작하기</button>
+    </div>
+  </form>
+</div>
+
 <!-- Firebase 서버 설정 오버레이 -->
 <div class="overlay" id="ovServer">
   <button class="btn-ghost ov-close" data-close>✕ 닫기 (ESC)</button>
