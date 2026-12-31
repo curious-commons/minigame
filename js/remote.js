@@ -16,6 +16,9 @@
   }
 
   const R = A.DB_PREFIX + '/' + code;
+  let curState = { phase: 'lobby' };
+  let curConfig = { mode: 'team' };
+
   const sendCmd = (a, d) => {
     const id = 'c' + Date.now() + Math.random().toString(36).slice(2, 6);
     db.set(`${R}/cmds/${id}`, { k: key, a, d: d === undefined ? null : d, at: db.now() });
@@ -31,11 +34,37 @@
     final: '최종 시상식'
   };
 
+  function syncSettingsUI() {
+    const isReady = curState.phase === 'ready';
+    const g = curState.game && G[curState.game];
+    const dur = curState.dur || (g && g.dur) || 15;
+    const cap = curState.cap || 0;
+    const isSolo = A.isSolo(curConfig);
+
+    $('rmSettingsCard').classList.toggle('rm-card-off', !isReady);
+    $('rmSetHint').textContent = isReady ? '지금 바로 변경 가능' : '준비 화면에서 활성화돼요';
+    $('rmDurVal').textContent = dur + '초';
+    $('rmCapWrap').style.display = isSolo ? 'none' : 'flex';
+    $('rmCapVal').textContent = cap > 0 ? `팀당 ${cap}명` : '제한 없음';
+
+    $('rmDurChips').querySelectorAll('button[data-dur]').forEach((b) => {
+      b.classList.toggle('on', isReady && +b.dataset.dur === dur);
+    });
+    $('rmCapChips').querySelectorAll('button[data-cap]').forEach((b) => {
+      b.classList.toggle('on', isReady && +b.dataset.cap === cap);
+    });
+  }
+
+  db.on(R + '/config', (cfg) => {
+    curConfig = cfg || { mode: 'team' };
+    syncSettingsUI();
+  });
+
   db.on(R + '/state', (st) => {
-    st = st || { phase: 'lobby' };
+    curState = st || { phase: 'lobby' };
     $('rmState').textContent = '방 ' + code;
-    const g = st.game && G[st.game];
-    $('rmPhaseTitle').textContent = (phaseNames[st.phase] || st.phase) + (g ? ` · ${g.emoji} ${g.name}` : '');
+    const g = curState.game && G[curState.game];
+    $('rmPhaseTitle').textContent = (phaseNames[curState.phase] || curState.phase) + (g ? ` · ${g.emoji} ${g.name}` : '');
     const advLabel = {
       lobby: '게임 선택 화면으로 ▶',
       menu: '랜덤 게임 뽑기 🎲',
@@ -44,12 +73,13 @@
       result: '다음 게임 선택 ▶',
       final: '🏆 다음 순위 공개 ▶'
     };
-    $('rmAdvance').textContent = advLabel[st.phase] || '다음 단계 ▶';
+    $('rmAdvance').textContent = advLabel[curState.phase] || '다음 단계 ▶';
     $('rmAdvance').onclick = () => {
-      if (st.phase === 'menu') sendCmd('random');
-      else if (st.phase === 'playing') sendCmd('stop');
+      if (curState.phase === 'menu') sendCmd('random');
+      else if (curState.phase === 'playing') sendCmd('stop');
       else sendCmd('advance');
     };
+    syncSettingsUI();
   });
 
   $('rmBack').onclick = () => sendCmd('back');
@@ -58,6 +88,24 @@
   $('rmCancel').onclick = () => sendCmd('cancel');
   $('rmMusic').onclick = () => sendCmd('music');
   $('rmFinal').onclick = () => sendCmd('final');
+
+  // 제한시간 제어
+  $('rmDurMinus').onclick = () => sendCmd('dur', -5);
+  $('rmDurPlus').onclick = () => sendCmd('dur', 5);
+  $('rmDurDef').onclick = () => sendCmd('durDef');
+  $('rmDurChips').onclick = (e) => {
+    const b = e.target.closest('button[data-dur]');
+    if (b) sendCmd('durSet', +b.dataset.dur);
+  };
+
+  // 팀당 선수 제어
+  $('rmCapMinus').onclick = () => sendCmd('cap', -1);
+  $('rmCapPlus').onclick = () => sendCmd('cap', 1);
+  $('rmCapOff').onclick = () => sendCmd('capSet', 0);
+  $('rmCapChips').onclick = (e) => {
+    const b = e.target.closest('button[data-cap]');
+    if (b) sendCmd('capSet', +b.dataset.cap);
+  };
 
   document.querySelectorAll('[data-ov]').forEach((b) => {
     b.onclick = () => sendCmd('ov', b.dataset.ov);

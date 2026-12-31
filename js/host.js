@@ -940,6 +940,18 @@
     else if (action === 'pick' && G[data]) pickGame(data);
     else if (action === 'random') { if (state.phase !== 'menu') setState({ phase: 'menu' }); setTimeout(spinRandom, 80); }
     else if (action === 'back') setState({ phase: 'menu' });
+    else if (action === 'dur' && state.phase === 'ready') setState({ dur: Math.max(10, Math.min(120, (state.dur || (G[state.game] && G[state.game].dur) || 15) + (+data || 0))) });
+    else if (action === 'durSet' && state.phase === 'ready') setState({ dur: Math.max(10, Math.min(120, +data || 15)) });
+    else if (action === 'durDef' && state.phase === 'ready' && G[state.game]) setState({ dur: G[state.game].dur });
+    else if (action === 'cap' && state.phase === 'ready' && !isSolo()) {
+      const nextCap = Math.max(0, Math.min(10, (state.cap || 0) + (+data || 0)));
+      setState({ cap: nextCap, sel: nextCap === 0 ? null : state.sel });
+      if (nextCap > 0) assignCapPlayers();
+    } else if (action === 'capSet' && state.phase === 'ready' && !isSolo()) {
+      const nextCap = Math.max(0, Math.min(10, +data || 0));
+      setState({ cap: nextCap, sel: nextCap === 0 ? null : state.sel });
+      if (nextCap > 0) assignCapPlayers();
+    }
     else if (action === 'stop') stopNow();
     else if (action === 'cancel') cancelRound();
     else if (action === 'final') setState({ phase: 'final', reveal: 0 });
