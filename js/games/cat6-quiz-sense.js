@@ -460,6 +460,390 @@
         finish() { on = false; window.removeEventListener('devicemotion', onMotion); },
         record: () => sc.v + '점'
       };
+    },
+
+    // 61. 목청 비행 (마이크 성량 비행)
+    voice_fly(el, api) {
+      el.innerHTML = `
+        ${H.topBar('통과 기둥', '크게 = 위로 ↑ · 조용히 = 아래로 ↓')}
+        <div class="mg-stage"><canvas id="vfCv" class="mg-canvas"></canvas></div>
+        <div class="mg-sub" id="vfMsg">소리를 내어 새를 띄우세요!</div>
+      `;
+      const sc = H.scoreBox(el, api);
+      const cv = el.querySelector('#vfCv');
+      const ctx = cv.getContext('2d');
+      const msg = el.querySelector('#vfMsg');
+      let on = false, ready = false, y = 0.5, pipes = [], acc = 0, lastT = 0, invuln = 0;
+      const resize = () => { const r = cv.parentElement.getBoundingClientRect(); cv.width = Math.max(240, r.width); cv.height = Math.max(200, r.height); };
+      resize();
+
+      return {
+        start(now) {
+          on = true; lastT = now; resize();
+          H.micGate(el, msg, () => { ready = true; msg.textContent = '🦜 아~ 소리로 높이를 조절하세요!'; });
+        },
+        tick(now) {
+          if (!on || !ready) return;
+          const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+          if (invuln > 0) invuln -= dt;
+          const lv = A.Mic.level();
+          const targetY = Math.max(0.08, Math.min(0.92, 0.92 - (lv / 82) * 0.84));
+          y += (targetY - y) * Math.min(1, dt * 7);
+          acc += dt;
+          if (acc > 1.5) {
+            acc = 0;
+            pipes.push({ x: 1.08, gapY: 0.25 + Math.random() * 0.5, gapH: 0.34, scored: false });
+          }
+          const w = cv.width, h = cv.height, bx = w * 0.24, by = y * h;
+          ctx.clearRect(0, 0, w, h);
+          pipes = pipes.filter((p) => {
+            p.x -= 0.36 * dt;
+            const px = p.x * w, pw = 40, topH = (p.gapY - p.gapH / 2) * h, botY = (p.gapY + p.gapH / 2) * h;
+            ctx.fillStyle = '#06b6d4';
+            ctx.fillRect(px, 0, pw, topH);
+            ctx.fillRect(px, botY, pw, h - botY);
+            if (!p.scored && px + pw < bx) { p.scored = true; sc.add(1); H.note(sc.v); }
+            if (invuln <= 0 && bx + 12 > px && bx - 12 < px + pw && (by - 12 < topH || by + 12 > botY)) {
+              invuln = 0.85; sc.add(-1); H.flash(false); H.vib(90);
+            }
+            return p.x > -0.2;
+          });
+          ctx.globalAlpha = invuln > 0 ? 0.45 : 1;
+          ctx.font = '32px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText('🦜', bx, by);
+          ctx.globalAlpha = 1;
+        },
+        finish() { on = false; },
+        record: () => sc.v + '개'
+      };
+    },
+
+    // 62. 음정 맞추기 (마이크 피치 분석)
+    pitch_match(el, api) {
+      const notes = [
+        { name: '도 (C)', hz: 261.63, semi: 0 },
+        { name: '레 (D)', hz: 293.66, semi: 2 },
+        { name: '미 (E)', hz: 329.63, semi: 4 },
+        { name: '파 (F)', hz: 349.23, semi: 5 },
+        { name: '솔 (G)', hz: 392.00, semi: 7 },
+        { name: '라 (A)', hz: 440.00, semi: 9 }
+      ];
+      el.innerHTML = `
+        ${H.topBar('음정 점수', '제시된 음을 "아~" 하고 맞춰 부르세요!')}
+        <div class="p-card" style="padding:18px">
+          <div class="mg-sub">목표 음정</div>
+          <div id="pmNote" class="disp" style="font-size:58px;color:var(--accent)">도 (C)</div>
+          <button id="pmPlay" class="btn-ghost" style="margin-top:8px">🔊 기준음 다시 듣기</button>
+          <div id="pmGauge" style="margin-top:12px;font-size:20px;font-weight:900;color:var(--cyan)">소리 대기 중...</div>
+        </div>
+        <div class="mg-sub" id="pmMsg">옥타브가 달라도 같은 계이름이면 인정됩니다!</div>
+      `;
+      const sc = H.scoreBox(el, api);
+      const noteEl = el.querySelector('#pmNote');
+      const gaugeEl = el.querySelector('#pmGauge');
+      const msg = el.querySelector('#pmMsg');
+      let on = false, ready = false, target = notes[0], holdSec = 0, pts = 0, lastT = 0;
+
+      const pickNext = () => {
+        target = H.pick(notes);
+        holdSec = 0;
+        noteEl.textContent = target.name;
+        A.beep(target.hz, 420, 0.14, 'sine');
+      };
+      H.tap(el.querySelector('#pmPlay'), () => A.beep(target.hz, 420, 0.14, 'sine'));
+
+      return {
+        start(now) {
+          on = true; lastT = now;
+          H.micGate(el, msg, () => { ready = true; pickNext(); });
+        },
+        tick(now) {
+          if (!on || !ready) return;
+          const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+          const hz = A.Mic.pitch();
+          if (!hz) { gaugeEl.textContent = '🎤 "아~" 하고 소리를 내보세요'; gaugeEl.style.color = 'var(--muted)'; return; }
+          const midi = 69 + 12 * Math.log2(hz / 440);
+          const pc = ((midi % 12) + 12) % 12;
+          let diff = Math.abs(pc - target.semi);
+          if (diff > 6) diff = 12 - diff;
+          if (diff <= 0.85) {
+            pts += dt * 16;
+            holdSec += dt;
+            sc.set(Math.round(pts));
+            gaugeEl.textContent = '✨ 음정 딱 맞아요! (+UP)';
+            gaugeEl.style.color = '#4ade80';
+            if (holdSec >= 2.2) { sc.add(5); H.flash(true); pickNext(); }
+          } else {
+            gaugeEl.textContent = `감지 중 (${Math.round(hz)}Hz) · 조금만 조절해 보세요`;
+            gaugeEl.style.color = '#ffd43b';
+          }
+        },
+        finish() { on = false; },
+        record: () => Math.round(pts) + '점'
+      };
+    },
+
+    // 63. 369 박수 (탭 + 마이크 박수)
+    clap_369(el, api) {
+      el.innerHTML = `
+        ${H.topBar('점수', '일반 숫자 = 탭 · 3·6·9 포함 = 박수 👏')}
+        <div class="p-card" style="padding:18px">
+          <div id="c369Num" class="disp" style="font-size:84px;color:var(--accent);line-height:1">1</div>
+          <div id="c369State" style="font-size:18px;font-weight:800;margin-top:6px;color:var(--cyan)">숫자를 보세요!</div>
+        </div>
+        <button class="mg-big-btn disp" id="c369Tap">숫자 탭! 👆</button>
+        <div class="mg-sub" id="c369Msg">3, 6, 9가 들어가면 버튼 대신 박수!</div>
+      `;
+      const sc = H.scoreBox(el, api);
+      const numEl = el.querySelector('#c369Num');
+      const stateEl = el.querySelector('#c369State');
+      const msg = el.querySelector('#c369Msg');
+      let on = false, ready = false, num = 1, needClap = false, solved = false, stepTimer = null, clapCool = 0;
+
+      const has369 = (n) => /[369]/.test(String(n));
+      const nextNum = () => {
+        if (!on) return;
+        num = (num % 40) + 1;
+        needClap = has369(num);
+        solved = false;
+        numEl.textContent = String(num);
+        numEl.style.color = needClap ? '#ff3e8a' : '#ffd43b';
+        stateEl.textContent = needClap ? '👏 3·6·9! 박수 치세요!' : '👆 버튼 탭!';
+        const interval = Math.max(950, 1750 - sc.v * 25);
+        clearTimeout(stepTimer);
+        stepTimer = setTimeout(() => {
+          if (!solved && on) { stateEl.textContent = '⏱ 시간 초과!'; }
+          nextNum();
+        }, interval);
+      };
+
+      H.tap(el.querySelector('#c369Tap'), () => {
+        if (!on || !ready || solved) return;
+        solved = true;
+        if (!needClap) {
+          sc.add(1); stateEl.textContent = '⭕ 통과! +1'; stateEl.style.color = '#4ade80';
+          H.note(num);
+          clearTimeout(stepTimer); stepTimer = setTimeout(nextNum, 220);
+        } else {
+          sc.add(-2); stateEl.textContent = '💥 3·6·9인데 눌렀어요! −2'; stateEl.style.color = '#fb7185';
+          H.flash(false); H.vib(120);
+          clearTimeout(stepTimer); stepTimer = setTimeout(nextNum, 450);
+        }
+      });
+
+      return {
+        start() {
+          on = true; num = 0;
+          H.micGate(el, msg, () => { ready = true; nextNum(); });
+        },
+        tick(now) {
+          if (!on || !ready || solved || !needClap) return;
+          if (now < clapCool) return;
+          const lv = A.Mic.level();
+          if (lv > 52) {
+            solved = true; clapCool = now + 450;
+            sc.add(2); stateEl.textContent = '👏 나이스 박수! +2'; stateEl.style.color = '#4ade80';
+            H.flash(true); A.beep(920, 80, 0.1);
+            clearTimeout(stepTimer); stepTimer = setTimeout(nextNum, 280);
+          }
+        },
+        finish() { on = false; clearTimeout(stepTimer); },
+        record: () => sc.v + '점'
+      };
+    },
+
+    // 64. 박자 박수 (리듬 박수)
+    beat_clap(el, api) {
+      el.innerHTML = `
+        ${H.topBar('점수', '화면이 노랗게 번쩍일 때 딱 맞춰 박수!')}
+        <div id="bcPad" class="p-card" style="padding:36px 20px;border-width:3px;transition:background .08s,transform .08s">
+          <div style="font-size:80px;line-height:1">🙌</div>
+          <div id="bcJudge" class="disp" style="font-size:34px;margin-top:8px;color:var(--accent)">박자에 맞춰 짝!</div>
+        </div>
+        <div class="mg-sub" id="bcMsg">박자가 점점 빨라집니다!</div>
+      `;
+      const sc = H.scoreBox(el, api);
+      const pad = el.querySelector('#bcPad');
+      const judge = el.querySelector('#bcJudge');
+      const msg = el.querySelector('#bcMsg');
+      let on = false, ready = false, beatAt = 0, beatGap = 1100, clappedThisBeat = false, lastClap = 0;
+
+      return {
+        start(now) {
+          on = true; beatAt = now + 900;
+          H.micGate(el, msg, () => { ready = true; });
+        },
+        tick(now) {
+          if (!on || !ready) return;
+          if (now >= beatAt + 280) {
+            beatGap = Math.max(520, beatGap - 22);
+            beatAt = now + beatGap;
+            clappedThisBeat = false;
+          }
+          const diff = Math.abs(now - beatAt);
+          const lit = diff < 160;
+          pad.style.background = lit ? 'rgba(255,212,59,0.38)' : 'rgba(24,34,78,0.92)';
+          pad.style.borderColor = lit ? '#ffd43b' : 'var(--border)';
+          pad.style.transform = lit ? 'scale(1.04)' : '';
+          if (lit && !pad.dataset.beeped) { pad.dataset.beeped = '1'; A.beep(660, 50, 0.06); }
+          if (!lit) delete pad.dataset.beeped;
+
+          const lv = A.Mic.level();
+          if (lv > 50 && now - lastClap > 320 && !clappedThisBeat) {
+            lastClap = now;
+            clappedThisBeat = true;
+            if (diff <= 130) { sc.add(3); judge.textContent = '✨ PERFECT +3'; judge.style.color = '#4ade80'; H.flash(true); }
+            else if (diff <= 260) { sc.add(1); judge.textContent = '👏 GOOD +1'; judge.style.color = '#ffd43b'; }
+            else { judge.textContent = '💨 엇박자!'; judge.style.color = '#fb7185'; }
+          }
+        },
+        finish() { on = false; },
+        record: () => sc.v + '점'
+      };
+    },
+
+    // 65. 계란 지키기 (기울기 밸런스)
+    egg_balance(el, api) {
+      el.innerHTML = `
+        ${H.topBar('버틴 시간', '폰을 기울여 계란이 안 떨어지게 지키세요!')}
+        <div class="p-card" style="padding:16px">
+          <div id="ebWind" style="font-size:17px;font-weight:800;color:var(--cyan)">💨 바람 약함</div>
+          <div style="position:relative;height:120px;display:flex;align-items:center;justify-content:center;overflow:hidden">
+            <div style="position:absolute;bottom:24px;left:12%;right:12%;height:12px;border-radius:99px;background:linear-gradient(90deg,#94a3b8,#e2e8f0,#94a3b8)"></div>
+            <div id="ebEgg" style="position:absolute;bottom:34px;left:50%;transform:translateX(-50%);font-size:52px;transition:left .04s">🥚</div>
+          </div>
+          <div id="ebState" class="mg-sub">중심을 유지하세요!</div>
+        </div>
+        <div class="mg-opts">
+          <button id="ebL" class="mg-opt" style="font-size:20px">⬅️ 왼쪽 기울기</button>
+          <button id="ebR" class="mg-opt" style="font-size:20px">오른쪽 기울기 ➡️</button>
+        </div>
+      `;
+      const sc = H.scoreBox(el, api);
+      const windEl = el.querySelector('#ebWind');
+      const eggEl = el.querySelector('#ebEgg');
+      const stateEl = el.querySelector('#ebState');
+      let on = false, pos = 0, vel = 0, tilt = 0, wind = 0, windT = 0, aliveSec = 0, bestSec = 0, lastT = 0, btnDir = 0;
+
+      const onOrient = (e) => {
+        if (e.gamma != null) tilt = Math.max(-1, Math.min(1, e.gamma / 28));
+      };
+      window.addEventListener('deviceorientation', onOrient);
+      const bindHold = (btn, dir) => {
+        btn.addEventListener('pointerdown', (e) => { e.preventDefault(); btnDir = dir; });
+        const stop = () => { if (btnDir === dir) btnDir = 0; };
+        btn.addEventListener('pointerup', stop); btn.addEventListener('pointercancel', stop); btn.addEventListener('pointerleave', stop);
+      };
+      bindHold(el.querySelector('#ebL'), -0.85);
+      bindHold(el.querySelector('#ebR'), 0.85);
+
+      return {
+        start(now) { on = true; lastT = now; windT = now + 1500; },
+        tick(now) {
+          if (!on) return;
+          const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+          if (now >= windT) {
+            wind = (Math.random() - 0.5) * 1.3;
+            windT = now + 1800 + Math.random() * 1400;
+            windEl.textContent = wind > 0.2 ? '💨 오른쪽으로 바람 붐 →' : wind < -0.2 ? '← 왼쪽으로 바람 붐 💨' : '🍃 잔잔한 바람';
+          }
+          const control = btnDir !== 0 ? btnDir : tilt;
+          vel += (control * 2.1 + wind * 1.2) * dt;
+          vel *= 0.94;
+          pos += vel * dt;
+          if (Math.abs(pos) > 1) {
+            pos = 0; vel = 0; aliveSec = 0;
+            stateEl.textContent = '💥 쨍그랑! 새 계란으로 다시 도전!';
+            H.flash(false); H.vib(120); A.beep(190, 150, 0.12);
+          } else {
+            aliveSec += dt;
+            if (aliveSec > bestSec) { bestSec = aliveSec; sc.set(bestSec); }
+            stateEl.textContent = `연속 유지 ${aliveSec.toFixed(1)}초`;
+          }
+          eggEl.style.left = (50 + pos * 36).toFixed(1) + '%';
+        },
+        finish() { on = false; window.removeEventListener('deviceorientation', onOrient); },
+        record: () => bestSec.toFixed(1) + '초'
+      };
+    },
+
+    // 66. 구슬 굴리기 (기울기 + 드래그)
+    marble_tilt(el, api) {
+      el.innerHTML = `
+        ${H.topBar('모은 별', '폰을 기울이거나 드래그해 ⭐ 획득 · ⚫ −2')}
+        <div class="mg-stage"><canvas id="mtCv" class="mg-canvas"></canvas></div>
+      `;
+      const sc = H.scoreBox(el, api);
+      const cv = el.querySelector('#mtCv');
+      const ctx = cv.getContext('2d');
+      let on = false, x = 0.5, y = 0.5, vx = 0, vy = 0, gx = 0, gy = 0, dragTarget = null, lastT = 0;
+      let star = { x: 0.25, y: 0.25 }, holes = [{ x: 0.72, y: 0.3 }, { x: 0.3, y: 0.72 }];
+      const resize = () => { const r = cv.parentElement.getBoundingClientRect(); cv.width = Math.max(240, r.width); cv.height = Math.max(220, r.height); };
+      resize();
+
+      const placeStar = () => {
+        for (let t = 0; t < 30; t++) {
+          const sx = 0.12 + Math.random() * 0.76, sy = 0.12 + Math.random() * 0.76;
+          if (holes.every((h) => Math.hypot(h.x - sx, h.y - sy) > 0.2)) { star = { x: sx, y: sy }; return; }
+        }
+      };
+      placeStar();
+
+      const onOrient = (e) => {
+        if (e.gamma != null && e.beta != null) {
+          gx = Math.max(-1, Math.min(1, e.gamma / 30));
+          gy = Math.max(-1, Math.min(1, (e.beta - 35) / 30));
+        }
+      };
+      window.addEventListener('deviceorientation', onOrient);
+      const setDrag = (e) => { const r = cv.getBoundingClientRect(); dragTarget = { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height }; };
+      cv.addEventListener('pointerdown', (e) => { e.preventDefault(); setDrag(e); });
+      cv.addEventListener('pointermove', (e) => { if (dragTarget) setDrag(e); });
+      const offDrag = () => { dragTarget = null; };
+      cv.addEventListener('pointerup', offDrag); cv.addEventListener('pointercancel', offDrag);
+
+      return {
+        start(now) { on = true; lastT = now; resize(); },
+        tick(now) {
+          if (!on) return;
+          const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+          if (dragTarget) {
+            vx += (dragTarget.x - x) * 6 * dt;
+            vy += (dragTarget.y - y) * 6 * dt;
+          } else {
+            vx += gx * 2.2 * dt;
+            vy += gy * 2.2 * dt;
+          }
+          vx *= 0.92; vy *= 0.92;
+          x = Math.max(0.06, Math.min(0.94, x + vx * dt));
+          y = Math.max(0.06, Math.min(0.94, y + vy * dt));
+
+          const w = cv.width, h = cv.height;
+          if (Math.hypot((x - star.x) * w, (y - star.y) * h) < 28) {
+            sc.add(1); H.note(sc.v); placeStar();
+          }
+          for (const hole of holes) {
+            if (Math.hypot((x - hole.x) * w, (y - hole.y) * h) < 24) {
+              sc.add(-2); x = 0.5; y = 0.5; vx = 0; vy = 0;
+              H.flash(false); H.vib(110); A.beep(180, 140, 0.12);
+            }
+          }
+          ctx.clearRect(0, 0, w, h);
+          holes.forEach((hl) => {
+            ctx.fillStyle = '#020617';
+            ctx.beginPath(); ctx.arc(hl.x * w, hl.y * h, 20, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 3; ctx.stroke();
+          });
+          ctx.font = '30px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText('⭐', star.x * w, star.y * h);
+          ctx.fillStyle = '#38bdf8';
+          ctx.beginPath(); ctx.arc(x * w, y * h, 15, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = 'rgba(255,255,255,0.6)';
+          ctx.beginPath(); ctx.arc(x * w - 4, y * h - 4, 4, 0, Math.PI * 2); ctx.fill();
+        },
+        finish() { on = false; window.removeEventListener('deviceorientation', onOrient); },
+        record: () => sc.v + '개'
+      };
     }
   });
 })();

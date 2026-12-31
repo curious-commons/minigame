@@ -43,6 +43,32 @@
   let unsubs = [];
   const handledCmds = new Set();
 
+  // ---------- 사회자 패스워드 게이트 ('minigameGo') ----------
+  const HOST_PWD = 'minigameGo';
+  const AUTH_KEY = 'toktok-host-auth-ok';
+  let unlocked = sessionStorage.getItem(AUTH_KEY) === '1';
+  if (unlocked) $('hostAuthGate').classList.remove('on');
+  $('hostAuthForm').onsubmit = (e) => {
+    e.preventDefault();
+    const entered = ($('hostPwdIn').value || '').trim();
+    if (entered === HOST_PWD) {
+      unlocked = true;
+      sessionStorage.setItem(AUTH_KEY, '1');
+      $('hostAuthGate').classList.remove('on');
+      A.unlockAudio();
+      A.beep(784, 90, 0.12);
+      setTimeout(() => A.beep(1046.5, 140, 0.12), 95);
+    } else {
+      $('hostAuthMsg').textContent = '❌ 패스워드가 올바르지 않습니다.';
+      $('hostPwdIn').value = '';
+      $('hostPwdIn').classList.remove('shake');
+      void $('hostPwdIn').offsetWidth;
+      $('hostPwdIn').classList.add('shake');
+      $('hostPwdIn').focus();
+    }
+  };
+  document.addEventListener('pointerdown', () => A.unlockAudio(), { once: true });
+
   // 보너스 기본 선택
   const BONUS_REASONS = ['응원상 📣', '매너상 💖', '깜짝 퀴즈 🎯', '팀워크상 🤝', '벌점 ⚠️'];
   const BONUS_PTS = [50, 30, 20, 10, -10, -20];
@@ -401,6 +427,7 @@
         const s = liveScores[pid];
         if (!s || !s.name) continue;
         rows.push({
+          key: 'p_' + pid,
           name: s.name,
           color: A.pidColor(pid),
           val: Number(s.v) || 0,
@@ -416,6 +443,7 @@
         .filter((x) => x.cnt > 0)
         .sort((a, b) => (low ? a.val - b.val : b.val - a.val))
         .map((x) => ({
+          key: 't_' + x.i,
           name: tName(x.i),
           color: tColor(x.i),
           val: x.val,
@@ -424,21 +452,48 @@
     }
 
     const maxVal = Math.max(1, ...rows.map((r) => Math.abs(r.val || 0)));
-    $('liveList').innerHTML = rows.slice(0, 20).map((r, i) => {
-      const pct = g.better === 'low'
-        ? Math.max(12, Math.min(100, 100 - (r.val / (maxVal || 1)) * 75))
-        : Math.max(8, Math.min(100, (r.val / maxVal) * 100));
-      return `
-        <div class="lrow ${i === 0 ? 'first' : ''}">
-          <div class="fill" style="width:${pct.toFixed(1)}%;background:${r.color}"></div>
-          <span class="rk">${i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : (i + 1) + '위'}</span>
-          <span class="dot" style="background:${r.color}"></span>
-          <span class="nm">${A.esc(r.name)}</span>
-          ${r.cnt != null ? `<span class="ct">${r.cnt}명</span>` : ''}
-          <span class="vl">${A.esc(A.formatVal(state.game, r.val))}</span>
-        </div>
-      `;
-    }).join('') || '<div class="muted" style="padding:30px;text-align:center">참가자 기록을 기다리는 중...</div>';
+    const listEl = $('liveList');
+    const topRows = rows.slice(0, 20);
+    if (!topRows.length) {
+      listEl.innerHTML = '<div class="muted" style="padding:30px;text-align:center">참가자 기록을 기다리는 중...</div>';
+    } else {
+      const placeholder = listEl.querySelector('.muted');
+      if (placeholder) placeholder.remove();
+      const rowH = 58;
+      listEl.style.minHeight = (topRows.length * rowH) + 'px';
+      const activeKeys = new Set();
+      topRows.forEach((r, i) => {
+        const key = String(r.key);
+        activeKeys.add(key);
+        const pct = g.better === 'low'
+          ? Math.max(12, Math.min(100, 100 - (r.val / (maxVal || 1)) * 75))
+          : Math.max(8, Math.min(100, (r.val / maxVal) * 100));
+        let row = listEl.querySelector(`.lrow[data-k="${CSS.escape(key)}"]`);
+        if (!row) {
+          row = document.createElement('div');
+          row.className = 'lrow';
+          row.dataset.k = key;
+          row.innerHTML = `<div class="fill"></div><span class="rk"></span><span class="dot"></span><span class="nm"></span><span class="ct"></span><span class="vl"></span>`;
+          row.style.top = (i * rowH) + 'px';
+          listEl.appendChild(row);
+        }
+        row.classList.toggle('first', i === 0);
+        row.style.top = (i * rowH) + 'px';
+        const fill = row.querySelector('.fill');
+        fill.style.width = pct.toFixed(1) + '%';
+        fill.style.background = r.color;
+        row.querySelector('.rk').textContent = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : (i + 1) + '위';
+        row.querySelector('.dot').style.background = r.color;
+        row.querySelector('.nm').textContent = r.name;
+        const ctEl = row.querySelector('.ct');
+        ctEl.textContent = r.cnt != null ? r.cnt + '명' : '';
+        ctEl.style.display = r.cnt != null ? '' : 'none';
+        row.querySelector('.vl').textContent = A.formatVal(state.game, r.val);
+      });
+      listEl.querySelectorAll('.lrow').forEach((node) => {
+        if (!activeKeys.has(node.dataset.k)) node.remove();
+      });
+    }
 
     const top1 = rows[0];
     $('playStats').innerHTML = `
@@ -757,8 +812,11 @@
 
   function giveBonus(targetId) {
     const key = 'b' + Date.now();
-    const pts = selBnPts;
-    const reason = selBnReason;
+    const customPtsRaw = ($('bnCustomPts').value || '').trim();
+    const customPts = customPtsRaw !== '' ? parseInt(customPtsRaw, 10) : NaN;
+    const pts = isFinite(customPts) && customPts !== 0 ? customPts : selBnPts;
+    const customReason = ($('bnCustomReason').value || '').trim();
+    const reason = customReason || selBnReason;
     if (isSolo()) {
       const nm = pName(targetId);
       db.set(R + '/results/' + key, { game: 'bonus', at: db.now(), reason, pts, label: nm, players: { [targetId]: { name: nm, pts } } });
@@ -796,11 +854,15 @@
 
   function toggleMusic() {
     const on = A.BGM.toggle();
-    $('btnMusic').textContent = on ? '🎵 음악 ON' : '🎵 음악';
-    if (on && state.phase === 'playing') A.BGM.start();
+    $('btnMusic').textContent = on ? '🎵 음악 ON' : '🔇 음악 OFF';
+    if (on) {
+      if (state.phase === 'playing') A.BGM.start();
+      else { A.beep(523.25, 90, 0.1); setTimeout(() => A.beep(659.25, 110, 0.1), 90); }
+    }
   }
 
   // ---------- 이벤트 바인딩 ----------
+  $('btnGuide').onclick = () => window.open('guide.html', '_blank');
   $('btnTestPlayer').onclick = () => window.open(playURL, '_blank');
   $('btnMusic').onclick = toggleMusic;
   $('btnQR').onclick = () => setOv('qr');
@@ -898,9 +960,9 @@
 
   $('ovBonus').onclick = (e) => {
     const br = e.target.closest('[data-br]');
-    if (br) { selBnReason = br.dataset.br; renderBonusOverlay(); return; }
+    if (br) { selBnReason = br.dataset.br; $('bnCustomReason').value = ''; renderBonusOverlay(); return; }
     const bp = e.target.closest('[data-bp]');
-    if (bp) { selBnPts = +bp.dataset.bp; renderBonusOverlay(); return; }
+    if (bp) { selBnPts = +bp.dataset.bp; $('bnCustomPts').value = ''; renderBonusOverlay(); return; }
     const bt = e.target.closest('[data-bt]');
     if (bt) { giveBonus(bt.dataset.bt); return; }
     const undo = e.target.closest('[data-undo-bn]');
@@ -926,6 +988,7 @@
   document.querySelectorAll('[data-close]').forEach((b) => { b.onclick = () => setOv(null); });
 
   document.addEventListener('keydown', (e) => {
+    if (!unlocked) return;
     if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
     if (e.key === 'Escape') {
       if (activeOv) setOv(null);

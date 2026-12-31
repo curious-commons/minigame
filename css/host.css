@@ -401,17 +401,20 @@ section.view.on { display: flex; }
 .stat-card .s { font-size: 13px; color: var(--muted); margin-top: 2px; }
 
 .play-right { flex: 1; display: flex; flex-direction: column; gap: 10px; min-width: 0; min-height: 0; }
-.live-list { position: relative; flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 7px; }
+.live-list { position: relative; flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; }
 .lrow {
-  position: relative;
+  position: absolute;
+  left: 0; right: 0;
+  height: 50px;
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 10px 16px;
+  padding: 0 16px;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 12px;
   overflow: hidden;
+  transition: top 0.45s cubic-bezier(0.22, 1.15, 0.36, 1), border-color 0.25s, box-shadow 0.25s;
 }
 .lrow.first { border-color: var(--accent); box-shadow: 0 0 20px rgba(255, 212, 59, 0.28); }
 .lrow .fill {
@@ -594,6 +597,58 @@ section.view.on { display: flex; }
   font-size: 14px;
 }
 .cfg-form input:focus { outline: none; border-color: var(--cyan); }
+
+.bn-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.bn-in {
+  background: var(--bg-2);
+  border: 2px solid var(--border);
+  border-radius: 999px;
+  padding: 8px 14px;
+  font-size: 15px;
+  font-weight: 700;
+  width: 185px;
+}
+.bn-in.sm { width: 115px; text-align: center; }
+.bn-in:focus { outline: none; border-color: var(--accent); }
+
+.auth-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(900px 540px at 50% 15%, rgba(255, 62, 138, 0.24), transparent 60%),
+    rgba(9, 13, 32, 0.97);
+  backdrop-filter: blur(10px);
+}
+.auth-gate.on { display: flex; }
+.auth-box {
+  width: min(440px, 92vw);
+  background: rgba(24, 34, 78, 0.92);
+  border: 1px solid var(--border);
+  border-radius: 26px;
+  padding: 36px 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
+}
+.auth-input {
+  width: 100%;
+  background: var(--bg-2);
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  padding: 14px 16px;
+  font-size: 22px;
+  font-weight: 800;
+  text-align: center;
+  letter-spacing: 0.08em;
+}
+.auth-input:focus { outline: none; border-color: var(--primary); }
 
 .toast {
   position: fixed;

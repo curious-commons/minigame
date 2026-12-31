@@ -1,4 +1,4 @@
-// 톡톡 오락실 — 6개 카테고리 × 10종 = 총 60종 오리지널 미니게임 카탈로그
+// 톡톡 오락실 — 총 66종 오리지널 미니게임 카탈로그 (6개 카테고리)
 (function () {
   const A = (window.ARCADE = window.ARCADE || {});
 
@@ -82,7 +82,14 @@
     long_breath:     { cat:'quizsense', name:'롱톤 버티기',   emoji:'🎤', dur:30, better:'high', unit:'초', mic:true, desc:'"아~~~" 소리를 끊지 않고 가장 길게 이어간 기록!', tip:'숨을 깊게 들이마시고 일정한 크기로 길게!' },
     candle_blow:     { cat:'quizsense', name:'생일 촛불 끄기', emoji:'🕯️', dur:25, better:'high', unit:'개', mic:true, desc:'폰 마이크에 후~ 바람을 불어 촛불을 연속으로 끄세요!', tip:'마이크 구멍을 향해 짧고 강하게 후~!' },
     silence_master:  { cat:'quizsense', name:'절대 침묵왕',   emoji:'🤫', dur:20, better:'high', unit:'초', mic:true, desc:'소리를 내지 않고 조용히 버틴 시간 측정! 소리가 나면 정지!', tip:'숨소리·기침·웃음소리도 주의하세요' },
-    shake_freeze:    { cat:'quizsense', name:'흔들어! 얼음 땡', emoji:'🧊', dur:30, better:'high', unit:'점', motion:true, desc:'"흔들어!"엔 폰을 마구 흔들고, "얼음!"엔 딱 멈추세요!', tip:'얼음일 때 움직이면 −3점! (데모: 탭으로 흔들기)' }
+    shake_freeze:    { cat:'quizsense', name:'흔들어! 얼음 땡', emoji:'🧊', dur:30, better:'high', unit:'점', motion:true, desc:'"흔들어!"엔 폰을 마구 흔들고, "얼음!"엔 딱 멈추세요!', tip:'얼음일 때 움직이면 −3점! (데모: 탭으로 흔들기)' },
+    // ================= 추가 고급 마이크·센서 (6종 → 총 66종) =================
+    voice_fly:       { cat:'quizsense', name:'목청 비행',     emoji:'🦜', dur:35, better:'high', unit:'개', mic:true, desc:'목소리를 크게 내면 새가 위로 날아올라요! 기둥 사이를 통과하세요', tip:'크게 = 위로, 조용히 = 아래로 (충돌 시 −1)' },
+    pitch_match:     { cat:'quizsense', name:'음정 맞추기',   emoji:'🎶', dur:35, better:'high', unit:'점', mic:true, desc:'제시된 음(도~라)을 목소리로 똑같이 부르면 점수가 쭉쭉 올라요!', tip:'"아~" 하고 길게 부르세요. 옥타브는 달라도 인정돼요' },
+    clap_369:        { cat:'quizsense', name:'369 박수',      emoji:'3️⃣', dur:30, better:'high', unit:'점', mic:true, desc:'일반 숫자는 버튼 탭! 3·6·9가 들어간 숫자엔 탭 대신 진짜 박수 👏', tip:'3·6·9에 버튼을 누르면 −2점! 점점 빨라져요' },
+    beat_clap:       { cat:'quizsense', name:'박자 박수',     emoji:'🙌', dur:25, better:'high', unit:'점', mic:true, desc:'화면이 번쩍이는 박자에 딱 맞춰 손뼉을 치세요!', tip:'PERFECT +3 · GOOD +1 · 다 같이 치면 장관!' },
+    egg_balance:     { cat:'quizsense', name:'계란 지키기',   emoji:'🥚', dur:30, better:'high', unit:'초', motion:true, desc:'폰을 살살 기울여 바람이 불어도 숟가락 위 계란이 안 떨어지게 버티기!', tip:'PC/센서 미지원 시 좌우 버튼으로도 조절 가능해요' },
+    marble_tilt:     { cat:'quizsense', name:'구슬 굴리기',   emoji:'🎱', dur:30, better:'high', unit:'개', motion:true, desc:'폰을 기울여 구슬을 굴려 반짝이는 별을 모으세요!', tip:'검은 구멍에 빠지면 −2! (PC에서는 드래그 지원)' }
   };
 
   A.GAME_ORDER = Object.keys(A.GAMES);

@@ -256,6 +256,7 @@
 
   $('btnMotion').onclick = async () => {
     try { motionOK = (await DeviceMotionEvent.requestPermission()) === 'granted'; } catch (e) {}
+    try { if (window.DeviceOrientationEvent && DeviceOrientationEvent.requestPermission) await DeviceOrientationEvent.requestPermission(); } catch (e) {}
     view();
   };
   $('btnMic').onclick = async () => {
