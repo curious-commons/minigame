@@ -51,6 +51,16 @@ jobs:
             echo "No Firebase Variables set — deploying with default config.js (Demo + UI setup mode)."
           fi
 
+      - name: Add cache-busting version query to HTML assets
+        run: |
+          VER="${GITHUB_SHA:0:8}"
+          for f in index.html play.html remote.html guide.html; do
+            if [ -f "$f" ]; then
+              sed -i -E "s/(href|src)=\"((css|js)\/[^\"]+\.(css|js)|config\.js)\"/\1=\"\2?v=${VER}\"/g" "$f"
+            fi
+          done
+          echo "Cache-busted HTML assets with v=${VER}"
+
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:

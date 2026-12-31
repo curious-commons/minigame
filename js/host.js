@@ -471,12 +471,15 @@
     if (!rows.length) {
       listEl.innerHTML = '<div class="muted" style="padding:30px;text-align:center">참가자 기록을 기다리는 중...</div>';
     } else {
-      const placeholder = listEl.querySelector('.muted');
-      if (placeholder) placeholder.remove();
+      let inner = listEl.querySelector('.live-inner');
+      if (!inner) {
+        listEl.innerHTML = '<div class="live-inner"></div>';
+        inner = listEl.querySelector('.live-inner');
+      }
       const total = rows.length;
       const twoCol = total > 10;
       const perCol = twoCol ? Math.ceil(total / 2) : total;
-      const availH = Math.max(360, listEl.clientHeight || 680);
+      const availH = Math.max(320, listEl.clientHeight || 620);
       const gap = total > 34 ? 3 : twoCol ? 5 : 7;
       const rowH = twoCol
         ? Math.max(22, Math.min(38, Math.floor((availH - gap * Math.max(0, perCol - 1)) / Math.max(1, perCol))))
@@ -484,7 +487,7 @@
       const stepY = rowH + gap;
       const sizeCls = rowH <= 27 ? 'xs' : twoCol ? 'sm' : '';
 
-      listEl.style.minHeight = (perCol * stepY) + 'px';
+      inner.style.height = (perCol * stepY) + 'px';
       const activeKeys = new Set();
       rows.forEach((r, i) => {
         const key = String(r.key);
@@ -494,7 +497,7 @@
         const pct = g.better === 'low'
           ? Math.max(12, Math.min(100, 100 - (r.val / (maxVal || 1)) * 75))
           : Math.max(8, Math.min(100, (r.val / maxVal) * 100));
-        let row = listEl.querySelector(`.lrow[data-k="${CSS.escape(key)}"]`);
+        let row = inner.querySelector(`.lrow[data-k="${CSS.escape(key)}"]`);
         if (!row) {
           row = document.createElement('div');
           row.className = 'lrow';
@@ -502,7 +505,7 @@
           row.innerHTML = `<div class="fill"></div><span class="rk"></span><span class="dot"></span><span class="tbadge"></span><span class="nm"></span><span class="ct"></span><span class="vl"></span>`;
           row.style.top = (rowInCol * stepY) + 'px';
           row.style.left = col === 1 ? 'calc(50% + 4px)' : '0px';
-          listEl.appendChild(row);
+          inner.appendChild(row);
         }
         row.className = 'lrow' + (i === 0 ? ' first' : '') + (twoCol ? ' col2' : '') + (sizeCls ? ' ' + sizeCls : '');
         row.style.height = rowH + 'px';
@@ -527,7 +530,7 @@
         ctEl.style.display = r.cnt != null ? '' : 'none';
         row.querySelector('.vl').textContent = A.formatVal(state.game, r.val);
       });
-      listEl.querySelectorAll('.lrow').forEach((node) => {
+      inner.querySelectorAll('.lrow').forEach((node) => {
         if (!activeKeys.has(node.dataset.k)) node.remove();
       });
     }
