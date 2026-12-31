@@ -363,7 +363,7 @@
 
     $('roundInfo').textContent = `${gameRounds().length}라운드 진행 완료`;
     const st = standings();
-    $('sideBoard').innerHTML = st.slice(0, 20).map((row, idx) => `
+    $('sideBoard').innerHTML = st.map((row, idx) => `
       <div class="brow">
         <span class="rk">${idx + 1}</span>
         <span class="dot" style="background:${row.color}"></span>
@@ -468,18 +468,29 @@
 
     const maxVal = Math.max(1, ...rows.map((r) => Math.abs(r.val || 0)));
     const listEl = $('liveList');
-    const topRows = rows.slice(0, 24);
-    if (!topRows.length) {
+    if (!rows.length) {
       listEl.innerHTML = '<div class="muted" style="padding:30px;text-align:center">참가자 기록을 기다리는 중...</div>';
     } else {
       const placeholder = listEl.querySelector('.muted');
       if (placeholder) placeholder.remove();
-      const rowH = 56;
-      listEl.style.minHeight = (topRows.length * rowH) + 'px';
+      const total = rows.length;
+      const twoCol = total > 10;
+      const perCol = twoCol ? Math.ceil(total / 2) : total;
+      const availH = Math.max(360, listEl.clientHeight || 680);
+      const gap = total > 34 ? 3 : twoCol ? 5 : 7;
+      const rowH = twoCol
+        ? Math.max(22, Math.min(38, Math.floor((availH - gap * Math.max(0, perCol - 1)) / Math.max(1, perCol))))
+        : Math.max(40, Math.min(52, Math.floor((availH - gap * Math.max(0, perCol - 1)) / Math.max(1, perCol))));
+      const stepY = rowH + gap;
+      const sizeCls = rowH <= 27 ? 'xs' : twoCol ? 'sm' : '';
+
+      listEl.style.minHeight = (perCol * stepY) + 'px';
       const activeKeys = new Set();
-      topRows.forEach((r, i) => {
+      rows.forEach((r, i) => {
         const key = String(r.key);
         activeKeys.add(key);
+        const col = twoCol && i >= perCol ? 1 : 0;
+        const rowInCol = twoCol && i >= perCol ? i - perCol : i;
         const pct = g.better === 'low'
           ? Math.max(12, Math.min(100, 100 - (r.val / (maxVal || 1)) * 75))
           : Math.max(8, Math.min(100, (r.val / maxVal) * 100));
@@ -489,11 +500,14 @@
           row.className = 'lrow';
           row.dataset.k = key;
           row.innerHTML = `<div class="fill"></div><span class="rk"></span><span class="dot"></span><span class="tbadge"></span><span class="nm"></span><span class="ct"></span><span class="vl"></span>`;
-          row.style.top = (i * rowH) + 'px';
+          row.style.top = (rowInCol * stepY) + 'px';
+          row.style.left = col === 1 ? 'calc(50% + 4px)' : '0px';
           listEl.appendChild(row);
         }
-        row.classList.toggle('first', i === 0);
-        row.style.top = (i * rowH) + 'px';
+        row.className = 'lrow' + (i === 0 ? ' first' : '') + (twoCol ? ' col2' : '') + (sizeCls ? ' ' + sizeCls : '');
+        row.style.height = rowH + 'px';
+        row.style.top = (rowInCol * stepY) + 'px';
+        row.style.left = col === 1 ? 'calc(50% + 4px)' : '0px';
         const fill = row.querySelector('.fill');
         fill.style.width = pct.toFixed(1) + '%';
         fill.style.background = r.color;
@@ -583,7 +597,8 @@
 
     const grid = $('resGrid');
     grid.classList.toggle('one', list.length <= 6);
-    grid.innerHTML = list.slice(0, 24).map((x) => `
+    grid.classList.toggle('compact', list.length > 16);
+    grid.innerHTML = list.map((x) => `
       <div class="rrow ${x.rank === 1 ? 'first' : ''}">
         <span class="rk disp">${x.rank === 1 ? '🥇' : x.rank === 2 ? '🥈' : x.rank === 3 ? '🥉' : x.rank + '위'}</span>
         <span class="dot" style="background:${x.color}"></span>
@@ -852,6 +867,7 @@
     const st = standings();
     $('ovRankSub').textContent = `${gameRounds().length}라운드 누적 기준 · ${isSolo() ? '개인전' : N() + '팀'}`;
     $('ovRankGrid').classList.toggle('one', st.length <= 6);
+    $('ovRankGrid').classList.toggle('compact', st.length > 16);
     $('ovRankGrid').innerHTML = st.map((x, idx) => `
       <div class="rrow ${idx === 0 ? 'first' : ''}">
         <span class="rk disp">${idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : (idx + 1) + '위'}</span>

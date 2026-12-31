@@ -404,18 +404,34 @@ section.view.on { display: flex; }
 .live-list { position: relative; flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; }
 .lrow {
   position: absolute;
-  left: 0; right: 0;
+  left: 0;
+  width: 100%;
   height: 50px;
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 0 16px;
+  gap: 10px;
+  padding: 0 14px;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: 11px;
   overflow: hidden;
-  transition: top 0.45s cubic-bezier(0.22, 1.15, 0.36, 1), border-color 0.25s, box-shadow 0.25s;
+  transition: top 0.42s cubic-bezier(0.22, 1.15, 0.36, 1), left 0.42s ease, border-color 0.25s, box-shadow 0.25s;
 }
+.lrow.col2 { width: calc(50% - 4px); }
+.lrow.sm { gap: 6px; padding: 0 10px; border-radius: 8px; }
+.lrow.sm .rk { width: 34px; font-size: 13px; }
+.lrow.sm .dot { width: 9px; height: 9px; }
+.lrow.sm .tbadge { font-size: 10px; padding: 1px 6px; }
+.lrow.sm .nm { font-size: 13px; }
+.lrow.sm .ct { font-size: 11px; }
+.lrow.sm .vl { font-size: 14px; }
+.lrow.xs { gap: 5px; padding: 0 8px; border-radius: 6px; }
+.lrow.xs .rk { width: 28px; font-size: 11px; }
+.lrow.xs .dot { display: none; }
+.lrow.xs .tbadge { font-size: 10px; padding: 1px 5px; }
+.lrow.xs .nm { font-size: 12px; }
+.lrow.xs .ct { font-size: 10px; }
+.lrow.xs .vl { font-size: 12px; }
 .lrow.first { border-color: var(--accent); box-shadow: 0 0 20px rgba(255, 212, 59, 0.28); }
 .lrow .fill {
   position: absolute;
@@ -471,15 +487,22 @@ section.view.on { display: flex; }
 }
 .res-mvp.on { display: flex; }
 .res-grid {
-  width: min(1100px, 100%);
+  width: min(1160px, 100%);
   flex: 1;
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 8px 18px;
+  gap: 8px 16px;
   align-content: start;
   overflow: auto;
 }
 .res-grid.one { grid-template-columns: 1fr; max-width: 780px; }
+.res-grid.compact { gap: 4px 10px; }
+.res-grid.compact .rrow { padding: 4px 10px; gap: 8px; border-radius: 8px; }
+.res-grid.compact .rrow .rk { font-size: 14px; min-width: 34px; }
+.res-grid.compact .rrow .dot { width: 10px; height: 10px; }
+.res-grid.compact .rrow .nm { font-size: 14px; }
+.res-grid.compact .rrow .val { font-size: 12px; }
+.res-grid.compact .rrow .pts { font-size: 14px; min-width: 52px; }
 .rrow {
   display: flex;
   align-items: center;
