@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>톡톡 오락실 · 진행 화면</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" rel="stylesheet">
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/host.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="logo disp brand" id="brandTop"><b>톡톡</b> <i>오락실</i></div>
+  <span class="badge-demo" id="demoBadge" style="display:none">로컬 데모</span>
+  <div class="chip" id="connChip">연결 확인 중...</div>
+  <div class="chip">방 코드 <strong id="codeTxt">-</strong></div>
+  <div class="chip">접속 <strong id="totalTxt">0</strong>명</div>
+  <div class="spacer"></div>
+  <button class="btn-ghost" id="btnTestPlayer" title="새 창으로 참가자 화면 열기">👤 참가자 테스트</button>
+  <button class="btn-ghost" id="btnMusic" title="배경음악 (B)">🎵 음악</button>
+  <button class="btn-ghost" id="btnQR" title="QR 크게 보기 (Q)">📱 QR</button>
+  <button class="btn-ghost" id="btnRank" title="누적 순위 (S)">🏆 순위</button>
+  <button class="btn-ghost" id="btnBonus" title="보너스 점수 (P)">🎁 보너스</button>
+  <button class="btn-ghost" id="btnRemote" title="진행자 폰 리모컨 (M)">🎮 리모컨</button>
+  <button class="btn-ghost" id="btnServer" title="Firebase 서버 설정">⚙ 서버</button>
+  <button class="btn-ghost" id="btnFull" title="전체화면 (F)">⛶</button>
+  <button class="btn-ghost" id="btnNewRoom" title="새 방 코드 발급">새 행사</button>
+</header>
+
+<!-- 1. 로비 -->
+<section class="view" id="s-lobby">
+  <div class="lobby-left">
+    <div class="big-title disp brand" id="brandBig"><b>톡톡</b><br><i>오락실</i></div>
+    <div class="lobby-actions">
+      <button class="btn-ghost" id="btnEditTitle">✏️ 행사 이름 변경</button>
+      <button class="btn-ghost" id="btnCopyJoin">🔗 입장 링크 복사</button>
+    </div>
+    <div class="qr-wrap"><div id="qrMain"></div></div>
+    <div style="font-size:20px;font-weight:800" id="qrGuide">📱 카메라로 QR을 스캔해 바로 참여하세요!</div>
+    <div class="join-url" id="urlTxt"></div>
+  </div>
+  <div class="lobby-right">
+    <div class="row">
+      <div class="disp count-big"><span id="lobbyTotal">0</span>명 접속</div>
+      <div class="mode-switch">
+        <button id="modeTeam" class="on">👥 팀전</button>
+        <button id="modeSolo">🙋 개인전</button>
+      </div>
+      <div class="spacer"></div>
+      <div class="stepper" id="teamStepper">
+        <span class="muted" style="font-size:14px;font-weight:700">팀 수</span>
+        <button id="teamMinus">−</button>
+        <strong id="teamCount" style="width:28px;text-align:center;font-size:18px">6</strong>
+        <button id="teamPlus">+</button>
+      </div>
+    </div>
+    <div class="muted" id="lobbySub" style="font-size:14px">팀 카드를 클릭하면 팀 이름을 바꿀 수 있어요 (최대 60팀)</div>
+    <div class="team-grid" id="lobbyTeams"></div>
+    <div class="solo-box" id="soloBox"></div>
+    <div class="row">
+      <span class="muted" style="font-size:13px">총 60종 오리지널 미니게임 탑재 · 앱 설치 불필요</span>
+      <div class="spacer"></div>
+      <button class="btn-primary" id="btnToMenu">게임 선택하기 (60종) ▶</button>
+    </div>
+  </div>
+</section>
+
+<!-- 2. 게임 메뉴 -->
+<section class="view" id="s-menu">
+  <div class="menu-main">
+    <div class="menu-bar">
+      <div class="disp" style="font-size:28px">게임 선택 🎮</div>
+      <div class="cat-tabs" id="catTabs"></div>
+      <div class="spacer"></div>
+      <input id="gameSearch" class="search-in" placeholder="🔍 게임 검색..." autocomplete="off">
+      <button class="btn-accent" id="btnRandom">🎲 랜덤 (R)</button>
+    </div>
+    <div class="games-grid" id="gamesGrid"></div>
+  </div>
+  <aside class="side-board">
+    <h3 class="disp">🏆 누적 순위</h3>
+    <div class="muted" id="roundInfo" style="font-size:13px">0라운드 완료</div>
+    <div class="board-list" id="sideBoard"></div>
+    <button class="btn-accent" id="btnToFinal" style="width:100%">🏆 최종 시상식</button>
+  </aside>
+</section>
+
+<!-- 3. 게임 준비 -->
+<section class="view" id="s-ready">
+  <div class="r-emoji" id="rEmoji"></div>
+  <div class="r-name disp" id="rName"></div>
+  <div class="r-desc" id="rDesc"></div>
+  <div class="r-tip" id="rTip"></div>
+  <div class="r-controls">
+    <div class="ctrl-box">
+      <span class="lab">⏱ 제한시간</span>
+      <button id="durMinus">−</button>
+      <span class="val disp" id="durVal">15초</span>
+      <button id="durPlus">+</button>
+      <button class="sm" id="durDef">기본</button>
+    </div>
+    <div class="ctrl-box" id="capBox">
+      <span class="lab">👥 팀당 선수</span>
+      <button id="capMinus">−</button>
+      <span class="val disp" id="capVal" style="font-size:24px">제한 없음</span>
+      <button id="capPlus">+</button>
+      <button class="sm" id="capOff">해제</button>
+    </div>
+  </div>
+  <div class="slot-wrap" id="slotWrap"></div>
+  <div class="muted" id="rMeta" style="font-size:16px"></div>
+  <div class="row" style="gap:12px;margin-top:6px">
+    <button class="btn-ghost" id="btnBackMenu">← 다른 게임 고르기 (ESC)</button>
+    <button class="btn-primary" id="btnStartNow" style="font-size:22px;padding:15px 32px">▶ 3초 뒤 시작! (SPACE)</button>
+  </div>
+</section>
+
+<!-- 4. 게임 진행 -->
+<section class="view" id="s-play">
+  <div class="play-head">
+    <div class="disp play-title" id="pTitle"></div>
+    <div class="muted" id="pSub" style="font-size:16px"></div>
+    <div class="play-timer disp" id="pTimer">00</div>
+    <button class="btn-danger" id="btnStopNow">⏹ 지금 종료 (E)</button>
+    <button class="btn-ghost" id="btnCancelRound">✕ 무효 (ESC)</button>
+  </div>
+  <div class="play-body">
+    <div class="play-left">
+      <div class="phone-frame">
+        <div class="phone-screen"><iframe id="pvFrame" title="참가자 화면 미리보기"></iframe></div>
+        <div class="phone-caption">📱 참가자 화면 미리보기</div>
+      </div>
+      <div class="stat-col" id="playStats"></div>
+    </div>
+    <div class="play-right">
+      <div class="row">
+        <span class="disp" id="liveTitle" style="font-size:26px">🏆 실시간 순위</span>
+        <span class="muted" id="liveSub" style="font-size:14px"></span>
+      </div>
+      <div class="live-list" id="liveList"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. 라운드 결과 -->
+<section class="view" id="s-result">
+  <div class="res-title disp" id="resTitle"></div>
+  <div class="res-mvp" id="resMvp"></div>
+  <div class="res-grid" id="resGrid"></div>
+  <div class="row" style="gap:10px">
+    <button class="btn-ghost" id="btnUndoRound">↩ 이 판 결과 취소</button>
+    <button class="btn-primary" id="btnResNext">다음 게임 고르기 ▶ (SPACE)</button>
+  </div>
+</section>
+
+<!-- 6. 최종 시상대 -->
+<section class="view" id="s-final">
+  <div class="fin-title disp" id="finTitle">🏆 최종 결과 발표</div>
+  <div class="fin-wrap">
+    <div class="fin-rest" id="finRest"></div>
+    <div class="podium">
+      <div class="pod p2" id="pod2"><div class="crown"></div><div class="who"></div><div class="sc"></div><div class="blk disp">2</div></div>
+      <div class="pod p1" id="pod1"><div class="crown"></div><div class="who"></div><div class="sc"></div><div class="blk disp">1</div></div>
+      <div class="pod p3" id="pod3"><div class="crown"></div><div class="who"></div><div class="sc"></div><div class="blk disp">3</div></div>
+    </div>
+  </div>
+  <div class="row" style="gap:10px">
+    <button class="btn-ghost" id="btnFinBack">← 메뉴로</button>
+    <button class="btn-ghost" id="btnFinReplay">🔁 다시 발표</button>
+    <button class="btn-primary" id="btnFinNext">다음 순위 공개 (SPACE)</button>
+    <button class="btn-accent" id="btnFinAll">⚡ 전체 공개 (A)</button>
+  </div>
+</section>
+
+<!-- 카운트다운 오버레이 -->
+<div class="countdown-ov" id="cdOv">
+  <div class="sub disp" id="cdGame"></div>
+  <div class="num disp" id="cdNum">3</div>
+</div>
+
+<!-- QR 크게 보기 오버레이 -->
+<div class="overlay" id="ovQR">
+  <button class="btn-ghost ov-close" data-close>✕ 닫기 (ESC)</button>
+  <div class="ov-title disp">📱 지금 바로 참여하세요!</div>
+  <div class="qr-wrap"><div id="qrBig"></div></div>
+  <div style="font-size:22px;font-weight:800">스마트폰 카메라로 QR을 스캔해 입장하세요</div>
+  <div class="muted" id="ovUrl"></div>
+  <div class="row">
+    <div class="chip">방 코드 <strong id="ovCode"></strong></div>
+    <div class="chip">현재 접속 <strong id="ovTotal">0</strong>명</div>
+    <button class="btn-ghost" id="btnGoLobby">⚙ 로비로 이동</button>
+  </div>
+</div>
+
+<!-- 누적 순위 오버레이 -->
+<div class="overlay" id="ovRank">
+  <button class="btn-ghost ov-close" data-close>✕ 닫기 (ESC)</button>
+  <div class="ov-title disp">🏆 현재 누적 순위</div>
+  <div class="muted" id="ovRankSub"></div>
+  <div class="res-grid" id="ovRankGrid" style="max-height:70vh"></div>
+</div>
+
+<!-- 보너스 점수 오버레이 -->
+<div class="overlay" id="ovBonus">
+  <button class="btn-ghost ov-close" data-close>✕ 닫기 (ESC)</button>
+  <div class="ov-title disp">🎁 보너스 / 감점 지급</div>
+  <div class="bn-chips" id="bnReasons"></div>
+  <div class="bn-chips" id="bnPts"></div>
+  <div class="muted">사유와 점수를 선택한 뒤 아래 팀(또는 참가자)을 클릭하세요</div>
+  <div class="bn-grid" id="bnGrid"></div>
+  <div class="bn-chips" id="bnHist"></div>
+</div>
+
+<!-- 진행자 폰 리모컨 오버레이 -->
+<div class="overlay" id="ovRemote">
+  <button class="btn-ghost ov-close" data-close>✕ 닫기 (ESC)</button>
+  <div class="ov-title disp">🎮 진행자 폰 리모컨</div>
+  <div style="color:#fda4af;font-weight:800">⚠️ 진행자 전용 링크입니다. 참가자에게 노출되지 않게 주의하세요.</div>
+  <div class="qr-wrap" style="box-shadow:0 0 0 5px var(--cyan),0 0 50px rgba(34,211,238,0.4)"><div id="qrRemote"></div></div>
+  <div class="row">
+    <button class="btn-ghost" id="btnCopyRemote">🔗 리모컨 링크 복사</button>
+    <button class="btn-ghost" id="btnResetRemote">🔑 리모컨 키 재발급</button>
+  </div>
+  <div class="muted" id="remoteStatus">리모컨 연결 대기 중</div>
+</div>
+
+<!-- Firebase 서버 설정 오버레이 -->
+<div class="overlay" id="ovServer">
+  <button class="btn-ghost ov-close" data-close>✕ 닫기 (ESC)</button>
+  <div class="ov-title disp">⚙ Firebase 실시간 서버 설정</div>
+  <div class="muted" style="max-width:560px;text-align:center;line-height:1.5">
+    여러 스마트폰에서 동시 접속하려면 Firebase Realtime Database 정보를 입력하세요.<br>
+    비워두면 같은 브라우저 내 여러 탭으로 테스트하는 <b>로컬 데모 모드</b>로 동작합니다.
+  </div>
+  <form class="cfg-form" id="fbForm">
+    <label>Database URL (필수) <input id="fbDbUrl" placeholder="https://your-project-default-rtdb.asia-southeast1.firebasedatabase.app"></label>
+    <label>API Key (필수) <input id="fbApiKey" placeholder="AIzaSy..."></label>
+    <label>Project ID <input id="fbProjId" placeholder="your-project-id"></label>
+    <label>Auth Domain <input id="fbAuthDom" placeholder="your-project-id.firebaseapp.com"></label>
+    <label>App ID <input id="fbAppId" placeholder="1:...:web:..."></label>
+    <div class="row" style="justify-content:flex-end;margin-top:6px">
+      <button type="button" class="btn-ghost" id="btnFbClear">데모 모드로 전환</button>
+      <button type="submit" class="btn-primary">저장 후 새로고침</button>
+    </div>
+  </form>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="hintbar" id="hintBar"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+<script src="config.js"></script>
+<script src="js/core.js"></script>
+<script src="js/data.js"></script>
+<script src="js/catalog.js"></script>
+<script src="js/host.js"></script>
+</body>
+</html>

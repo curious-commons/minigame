@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0b1026">
+<title>톡톡 오락실 · 참가자</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" rel="stylesheet">
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/play.css">
+</head>
+<body>
+<header class="p-head">
+  <span class="logo disp brand brandEl"><b>톡톡</b> <i>오락실</i></span>
+  <span class="my-tag" id="myTag" style="display:none"></span>
+</header>
+
+<div class="mg-toast" id="bnToast"></div>
+
+<!-- 오류 / 방코드 없음 -->
+<div class="scr" id="v-err">
+  <div class="p-emoji">📷</div>
+  <div class="p-title disp">방에 연결할 수 없어요</div>
+  <div class="p-card muted" id="errWhy" style="font-size:14px;line-height:1.6;text-align:left"></div>
+  <div style="display:flex;gap:8px;width:100%;max-width:320px">
+    <input id="manualCode" class="p-input" maxlength="6" placeholder="방 코드 4자리" inputmode="numeric" style="font-size:20px;padding:10px">
+    <button class="btn-primary" id="btnManualJoin" style="white-space:nowrap">입장</button>
+  </div>
+</div>
+
+<!-- 팀 선택 -->
+<div class="scr" id="v-team">
+  <div class="p-title disp brand brandEl"><b>톡톡</b> <i>오락실</i></div>
+  <div style="font-size:19px;font-weight:800">참여할 팀을 골라주세요 👇</div>
+  <div class="p-tgrid" id="teamGrid"></div>
+  <div class="muted" style="font-size:13px">앱 설치·로그인 없이 바로 참여!</div>
+</div>
+
+<!-- 개인전 이름 입력 -->
+<div class="scr" id="v-solo">
+  <div class="p-title disp brand brandEl"><b>톡톡</b> <i>오락실</i></div>
+  <div style="color:var(--accent);font-weight:800">🙋 개인전 모드</div>
+  <div style="font-size:19px;font-weight:800">화면에 표시될 닉네임을 입력하세요</div>
+  <input id="soloName" class="p-input" maxlength="10" placeholder="예: 김톡톡" autocomplete="off">
+  <button class="btn-primary" id="btnSoloGo" style="width:100%;max-width:420px">입장하기 ▶</button>
+  <div class="muted" id="soloMsg" style="font-size:13px">최대 10자까지 입력할 수 있어요</div>
+</div>
+
+<!-- 대기 화면 -->
+<div class="scr" id="v-wait">
+  <div class="p-emoji pulse">🎮</div>
+  <div class="p-title disp" id="waitTitle"></div>
+  <div class="muted" style="font-size:16px;line-height:1.5">큰 화면을 봐주세요!<br>게임이 시작되면 자동으로 전환됩니다</div>
+  <div class="p-card" id="nickCard" style="display:none">
+    <div style="font-size:15px;font-weight:800">🏅 내 닉네임 (선택 · MVP 표시용)</div>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <input id="nickIn" class="p-input" maxlength="10" placeholder="예: 김톡톡" style="font-size:16px;padding:10px;text-align:left">
+      <button class="btn-primary" id="btnNickSave" style="padding:10px 14px;font-size:14px;white-space:nowrap">저장</button>
+    </div>
+    <div class="muted" id="nickMsg" style="font-size:12px;margin-top:6px"></div>
+  </div>
+  <button class="btn-ghost" id="btnChangeTeam">팀 / 이름 바꾸기</button>
+</div>
+
+<!-- 준비 화면 -->
+<div class="scr" id="v-ready">
+  <div class="p-emoji pulse" id="rEm"></div>
+  <div class="p-gname disp" id="rName"></div>
+  <div class="p-card">
+    <div id="rDesc" style="font-size:18px;font-weight:700;line-height:1.5"></div>
+    <div id="rTip" class="muted" style="font-size:14px;margin-top:8px"></div>
+  </div>
+  <button class="btn-primary" id="btnMotion" style="display:none">📳 움직임 센서 허용하기</button>
+  <button class="btn-primary" id="btnMic" style="display:none">🎤 마이크 미리 켜기</button>
+  <div class="muted" id="rWait">곧 시작해요! 준비하세요~</div>
+  <div class="p-card" id="capCard" style="display:none"></div>
+</div>
+
+<!-- 응원단 화면 -->
+<div class="scr" id="v-cheer">
+  <div class="p-emoji pulse">📣</div>
+  <div class="p-title disp">응원단 타임!</div>
+  <div class="p-card">
+    <div id="chMsg" style="font-size:18px;font-weight:700;line-height:1.5"></div>
+    <div id="chGame" class="muted" style="margin-top:8px"></div>
+  </div>
+  <div class="muted">이번 판은 우리 팀 대표 선수들을 크게 응원해 주세요!</div>
+</div>
+
+<!-- 게임 진행 화면 -->
+<div class="scr" id="v-game">
+  <div class="gtimer"><i id="gBar"></i></div>
+  <div id="gameArea"></div>
+</div>
+
+<!-- 3-2-1 카운트다운 -->
+<div class="cdp" id="cdp">
+  <div class="g disp" id="cdGame"></div>
+  <div class="n disp" id="cdNum">3</div>
+</div>
+
+<!-- 종료 대기 -->
+<div class="scr" id="v-done">
+  <div class="p-emoji">🏁</div>
+  <div class="p-title disp">게임 종료!</div>
+  <div class="p-card">
+    <div class="muted">내 기록</div>
+    <div id="myRec" class="disp" style="font-size:36px;color:var(--accent);margin-top:4px">-</div>
+  </div>
+  <div class="muted" id="doneSub">큰 화면에서 결과를 확인해 주세요!</div>
+  <button class="btn-primary" id="btnRetryTest" style="display:none">🔁 다시 해보기</button>
+</div>
+
+<!-- 라운드 결과 -->
+<div class="scr" id="v-result">
+  <div class="muted" id="resGame"></div>
+  <div class="p-rank disp" id="resRank"></div>
+  <div id="resPts" style="font-size:20px;font-weight:800"></div>
+  <div class="p-card">
+    <div class="muted" id="resValLab">우리 팀 평균</div>
+    <div id="resVal" style="font-size:26px;font-weight:900;margin-top:4px"></div>
+    <div class="muted" id="resMineRow" style="margin-top:8px">내 기록 <b id="resMine" style="color:var(--text)"></b></div>
+  </div>
+</div>
+
+<!-- 최종 결과 -->
+<div class="scr" id="v-final">
+  <div class="p-emoji pulse" id="finEm">🥁</div>
+  <div class="p-rank disp" id="finRank" style="font-size:50px"></div>
+  <div id="finMsg" style="font-size:19px;font-weight:800"></div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="config.js"></script>
+<script src="js/core.js"></script>
+<script src="js/data.js"></script>
+<script src="js/catalog.js"></script>
+<script src="js/games/cat1-action.js"></script>
+<script src="js/games/cat2-reflex.js"></script>
+<script src="js/games/cat3-arcade.js"></script>
+<script src="js/games/cat4-brain.js"></script>
+<script src="js/games/cat5-memory.js"></script>
+<script src="js/games/cat6-quiz-sense.js"></script>
+<script src="js/play.js"></script>
+</body>
+</html>
