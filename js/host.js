@@ -149,9 +149,13 @@
   }
 
   function setState(patch) {
-    state = Object.assign({}, state, patch);
-    db.set(R + '/state', state);
+    const next = Object.assign({}, state, patch);
+    for (const k in next) {
+      if (next[k] === undefined) delete next[k];
+    }
+    state = next;
     render();
+    return db.set(R + '/state', state);
   }
 
   // ---------- 방 초기화 & 구독 ----------
@@ -223,9 +227,8 @@
   }
 
   // 팀당 선수 인원 제한 자동 선착순 배정
-  function assignCapPlayers() {
-    const cap = state.cap || 0;
-    if (isSolo() || cap <= 0 || state.phase !== 'ready') return;
+  function computeCapSel(cap) {
+    if (isSolo() || cap <= 0 || state.phase !== 'ready') return null;
     const round = state.round;
     const kicked = (state.kick && state.kick.r === round && state.kick.p) || {};
     const byTeam = {};
@@ -240,9 +243,17 @@
         selMap[item.pid] = { t: item.team, n: idx + 1 };
       });
     }
-    const curSel = (state.sel && state.sel.r === round && state.sel.p) || {};
-    if (JSON.stringify(curSel) !== JSON.stringify(selMap)) {
-      db.set(R + '/state/sel', { r: round, p: selMap });
+    return Object.keys(selMap).length ? { r: round, p: selMap } : null;
+  }
+
+  function assignCapPlayers() {
+    const cap = state.cap || 0;
+    if (isSolo() || cap <= 0 || state.phase !== 'ready') return;
+    const nextSel = computeCapSel(cap);
+    const curSel = (state.sel && state.sel.r === state.round && state.sel.p) || {};
+    const nextMap = (nextSel && nextSel.p) || {};
+    if (JSON.stringify(curSel) !== JSON.stringify(nextMap)) {
+      db.set(R + '/state/sel', nextSel);
     }
   }
 
@@ -948,13 +959,13 @@
     showToast('🎮 리모컨 설정', `⏱ 제한시간 ${val}초`, isDefault ? '기본값으로 복원됨' : '');
   }
 
-  function applyCap(nextCap) {
+  function applyCap(nextCap, silent) {
     if (state.phase === 'playing' || isSolo()) return;
-    const val = Math.max(0, Math.min(10, nextCap));
+    const val = Math.max(0, Math.min(10, Number(nextCap) || 0));
     prefCap = val;
-    setState({ cap: val, sel: val === 0 ? null : state.sel });
-    if (val > 0 && state.phase === 'ready') assignCapPlayers();
-    showToast('🎮 리모컨 설정', val > 0 ? `👥 팀당 ${val}명` : '👥 인원 제한 해제', '');
+    const nextSel = val > 0 ? computeCapSel(val) : null;
+    setState({ cap: val, sel: nextSel });
+    if (!silent) showToast('🎮 리모컨 설정', val > 0 ? `👥 팀당 ${val}명` : '👥 인원 제한 해제', '');
   }
 
   function handleRemoteCmd(action, data) {
@@ -1056,9 +1067,9 @@
   $('durMinus').onclick = () => { const v = Math.max(10, (state.dur || 15) - 5); prefDur = v; setState({ dur: v }); };
   $('durPlus').onclick = () => { const v = Math.min(120, (state.dur || 15) + 5); prefDur = v; setState({ dur: v }); };
   $('durDef').onclick = () => { prefDur = null; if (G[state.game]) setState({ dur: G[state.game].dur }); };
-  $('capMinus').onclick = () => { const v = Math.max(0, (state.cap || 0) - 1); prefCap = v; setState({ cap: v, sel: null }); assignCapPlayers(); };
-  $('capPlus').onclick = () => { const v = Math.min(10, (state.cap || 0) + 1); prefCap = v; setState({ cap: v }); assignCapPlayers(); };
-  $('capOff').onclick = () => { prefCap = 0; setState({ cap: 0, sel: null }); };
+  $('capMinus').onclick = () => applyCap((state.cap || 0) - 1, true);
+  $('capPlus').onclick = () => applyCap((state.cap || 0) + 1, true);
+  $('capOff').onclick = () => applyCap(0, true);
   $('slotWrap').onclick = (e) => {
     const b = e.target.closest('[data-kick]');
     if (!b) return;
